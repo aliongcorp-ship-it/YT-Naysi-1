@@ -102,6 +102,7 @@ jobs:
           ffmpeg -y -v error -f concat -safe 0 -i concat.txt -i public/audio/master.mp3 \
             -map 0:v:0 -map 1:a:0 \
             -c:v copy \
+            -af "loudnorm=I=-14:TP=-1.5:LRA=11" \
             -c:a aac -b:a 320k -ar 48000 \
             -movflags +faststart \
             "$VIDEO_OUT"
