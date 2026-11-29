@@ -224,3 +224,113 @@ export const KineticHeadline: React.FC<{
 };
 
 const palm = (e: number) => clamp01(e);
+
+// ---------------------------------------------------------------------------
+// focus & roll — for figures that must land on a spoken word
+// ---------------------------------------------------------------------------
+
+/** blur-to-sharp with a small push; used when a panel takes the eye. */
+export const FocusIn: React.FC<{
+  id: string;
+  p: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  maxBlur?: number;
+  children: React.ReactNode;
+}> = ({ id, p, x, y, w, h, maxBlur = 6, children }) => {
+  const e = easeOutQuint(p);
+  const blur = maxBlur * (1 - e);
+  return (
+    <g opacity={easeOutCubic(clamp01(p * 1.4))}>
+      <defs>
+        <filter id={`focus-${id}`} x={`-8%`} y={`-8%`} width={`116%`} height={`116%`}>
+          <feGaussianBlur stdDeviation={blur.toFixed(2)} />
+        </filter>
+      </defs>
+      <g filter={blur > 0.05 ? `url(#focus-${id})` : undefined}>
+        <g transform={`translate(${x} ${y}) scale(${1 + 0.035 * (1 - e)}) translate(${-x} ${-y})`}>{children}</g>
+      </g>
+    </g>
+  );
+};
+
+/** number that rolls up to its value as `p` runs 0..1. */
+export const NumberRoll: React.FC<{
+  x: number;
+  y: number;
+  from: number;
+  to: number;
+  p: number;
+  decimals?: number;
+  size: number;
+  color: string;
+  family: string;
+  anchor?: 'start' | 'middle' | 'end';
+  weight?: number;
+  tracking?: string;
+}> = ({ x, y, from, to, p, decimals = 0, size, color, family, anchor = 'start', weight = 400, tracking = '-0.03em' }) => {
+  const v = from + (to - from) * easeOutQuint(clamp01(p));
+  return (
+    <text
+      x={x}
+      y={y}
+      fill={color}
+      fontFamily={family}
+      fontSize={size}
+      fontWeight={weight}
+      letterSpacing={tracking}
+      textAnchor={anchor}
+      style={{ fontVariantNumeric: 'tabular-nums' }}
+    >
+      {countText(v, 1, decimals)}
+    </text>
+  );
+};
+
+/** diagonal light sweep across a region, one pass. */
+export const Sweep: React.FC<{
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  p: number;
+  color?: string;
+}> = ({ id, x, y, w, h, p, color = 'rgba(255,248,232,0.14)' }) => {
+  const e = easeInOutCubic(p);
+  if (e <= 0.001 || e >= 0.999) return null;
+  const bandW = w * 0.42;
+  const bx = x - bandW + (w + bandW * 2) * e;
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`sweep-${id}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="rgba(255,255,255,0)" />
+          <stop offset="50%" stopColor={color} />
+          <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+        </linearGradient>
+        <clipPath id={`sweepclip-${id}`}>
+          <rect x={x} y={y} width={w} height={h} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#sweepclip-${id})`}>
+        <rect x={bx} y={y} width={bandW} height={h} fill={`url(#sweep-${id})`} transform={`skewX(-14)`} />
+      </g>
+    </g>
+  );
+};
+
+/** parallax drift: children move a fraction of the camera's push. */
+export const Drift: React.FC<{ t: number; dur: number; amount?: number; axis?: 'x' | 'y'; children: React.ReactNode }> = ({
+  t,
+  dur,
+  amount = 10,
+  axis = 'y',
+  children,
+}) => {
+  const p = easeInOutCubic(clamp01(t / Math.max(0.1, dur)));
+  const off = (p - 0.5) * 2 * amount;
+  return <g transform={axis === 'y' ? `translate(0 ${off.toFixed(2)})` : `translate(${off.toFixed(2)} 0)`}>{children}</g>;
+};

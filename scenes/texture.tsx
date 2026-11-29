@@ -229,3 +229,92 @@ export const Shutter: React.FC<{ t: number; dur: number; color: string }> = ({ t
     </g>
   );
 };
+
+// ---------------------------------------------------------------------------
+// film gate — the frame is held by an imperfect transport
+// ---------------------------------------------------------------------------
+
+/** sub-pixel gate weave; ±1.2 px is enough to feel like film, not like a bug. */
+export const weave = (t: number, amount = 1.15) => ({
+  dx: (Math.sin(t * 1.7) * 0.6 + Math.sin(t * 0.43 + 1.1) * 0.4) * amount,
+  dy: (Math.cos(t * 1.31 + 0.4) * 0.5 + Math.sin(t * 0.29) * 0.35) * amount,
+});
+
+/** duotone wash: pushes the shadows toward ink and the highlights toward paper. */
+export const Duotone: React.FC<{ shadow: string; light: string; strength?: number }> = ({
+  shadow,
+  light,
+  strength = 0.16,
+}) => (
+  <svg width={1440} height={2560} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', mixBlendMode: 'soft-light' }}>
+    <defs>
+      <linearGradient id="duo" x1="0" y1="0" x2="0.35" y2="1">
+        <stop offset="0%" stopColor={light} stopOpacity={strength} />
+        <stop offset="55%" stopColor={shadow} stopOpacity={strength * 0.5} />
+        <stop offset="100%" stopColor={shadow} stopOpacity={strength * 1.2} />
+      </linearGradient>
+    </defs>
+    <rect x={0} y={0} width={1440} height={2560} fill="url(#duo)" />
+  </svg>
+);
+
+/** a hairline of light inside the frame edge, like a lens catching the gate. */
+export const EdgeGlow: React.FC<{ color: string; opacity?: number }> = ({ color, opacity = 0.5 }) => (
+  <svg width={1440} height={2560} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+    <defs>
+      <linearGradient id="edgeg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor={color} stopOpacity={opacity} />
+        <stop offset="18%" stopColor={color} stopOpacity={0} />
+        <stop offset="82%" stopColor={color} stopOpacity={0} />
+        <stop offset="100%" stopColor={color} stopOpacity={opacity * 0.7} />
+      </linearGradient>
+    </defs>
+    <rect x={0} y={0} width={1440} height={2} fill="url(#edgeg)" />
+    <rect x={0} y={2558} width={1440} height={2} fill="url(#edgeg)" />
+  </svg>
+);
+
+/** dithered print screen: 2 px cells, two inks, no gradients. */
+export const Dither: React.FC<{ x: number; y: number; w: number; h: number; cell?: number; color: string; opacity?: number; ramp?: 'radial' | 'linear' | 'flat'; seed?: number }> = ({
+  x,
+  y,
+  w,
+  h,
+  cell = 4,
+  color,
+  opacity = 0.22,
+  ramp = 'radial',
+  seed = 9,
+}) => {
+  const cols = Math.max(2, Math.floor(w / cell));
+  const rows = Math.max(2, Math.floor(h / cell));
+  return (
+    <g opacity={opacity}>
+      {Array.from({ length: cols * rows }).map((_, k) => {
+        const c = k % cols;
+        const r = Math.floor(k / cols);
+        const u = c / (cols - 1);
+        const v = r / (rows - 1);
+        const k2 = ramp === 'radial' ? 1 - Math.hypot(u - 0.5, v - 0.5) * 1.44 : ramp === 'linear' ? 1 - v : 1;
+        if (jitter(c + seed, r) > clamp01(k2) * 1.05) return null;
+        return <rect key={k} x={x + c * cell} y={y + r * cell} width={cell} height={cell} fill={color} />;
+      })}
+    </g>
+  );
+};
+
+/** warm corner burn, the way a plate fades where the lamp was closest. */
+export const CornerBurn: React.FC<{ color: string; t: number }> = ({ color, t }) => (
+  <svg width={1440} height={2560} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', mixBlendMode: 'multiply' }}>
+    <defs>
+      <radialGradient id="burn" cx="50%" cy="42%" r="72%">
+        <stop offset="55%" stopColor="rgba(255,255,255,1)" />
+        <stop offset="84%" stopColor="rgba(214,205,188,1)" />
+        <stop offset="100%" stopColor="rgba(150,140,124,1)" />
+      </radialGradient>
+    </defs>
+    <rect x={0} y={0} width={1440} height={2560} fill="url(#burn)" opacity={0.5} />
+    <circle cx={1440} cy={0} r={520} fill={color} opacity={0.05 + 0.01 * Math.sin(t * 0.4)} />
+    <circle cx={0} cy={2560} r={620} fill={color} opacity={0.04 + 0.01 * Math.cos(t * 0.33)} />
+  </svg>
+);
