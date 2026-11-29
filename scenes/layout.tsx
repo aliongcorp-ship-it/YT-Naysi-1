@@ -12,10 +12,10 @@ import { IDENTITY } from './script';
 import { easeInOutCubic, easeOutQuint } from './motion';
 import { Hatch, InkEdge } from './texture';
 
-export const RULE = 'rgba(238,228,208,0.16)';
-export const RULE_SOFT = 'rgba(238,228,208,0.09)';
-export const LABEL = 'rgba(238,228,208,0.44)';
-export const LABEL_DIM = 'rgba(238,228,208,0.28)';
+export const RULE = 'rgba(238,228,208,0.21)';
+export const RULE_SOFT = 'rgba(238,228,208,0.14)';
+export const LABEL = 'rgba(238,228,208,0.62)';
+export const LABEL_DIM = 'rgba(238,228,208,0.44)';
 export const INK = 'rgba(240,233,219,0.92)';
 
 // ---------------------------------------------------------------------------
@@ -47,7 +47,7 @@ export const Figure: React.FC<{
     <g opacity={e}>
       {/* drop shadow + panel */}
       <rect x={x + 5} y={y + 8} width={w} height={h} fill="rgba(0,0,0,0.32)" />
-      <rect x={x} y={y} width={w} height={h} fill="rgba(9,10,12,0.5)" stroke="rgba(238,228,208,0.15)" strokeWidth={1} />
+      <rect x={x} y={y} width={w} height={h} fill="rgba(9,10,12,0.62)" stroke="rgba(238,228,208,0.22)" strokeWidth={1} />
 
       {/* corner ticks */}
       {[
@@ -78,7 +78,7 @@ export const Figure: React.FC<{
           fontFamily={IDENTITY.fontMono}
           fontSize={12.5}
           letterSpacing="0.24em"
-          fill="rgba(238,228,208,0.62)"
+          fill="rgba(238,228,208,0.8)"
         >
           {title}
         </text>

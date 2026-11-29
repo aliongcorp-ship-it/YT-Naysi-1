@@ -46,7 +46,7 @@ import { Counter, GhostSun, ThermoGauge, VectorArrow } from './sol';
 import { Bloom, Draw, Drift, FocusIn, KineticHeadline, NumberRoll, PulseRing, Rise, Sheen, Sweep, Wipe, countText, easeInOutCubic, easeOutQuint, stagger } from './motion';
 import { CornerBurn, Dither, Duotone, DustFore, EdgeGlow, Hatch, HalftoneField, InkBleed, InkEdge, LightLeak, PaperFibre, PlateSheen, Registration, Shutter, weave } from './texture';
 import { Axis, AreaSeries, BarRow, Callout, Figure, HairGrid, KeyNumber, Legend, Measure, ScaleBar, Scatter } from './layout';
-import { beat, cardAt, findBeat } from './beats';
+import { beat, cardAt, findBeat, findWord } from './beats';
 
 // ============================================================================
 // furniture — crop marks, slug, pips. the frame should look ruled, not empty.
@@ -65,9 +65,9 @@ export const Furniture: React.FC<{ i: number; t: number; color: string; note?: s
       </g>
     ))}
     <Mono x={40} y={1958} text={`BAB ${String(i + 1).padStart(2, '0')} — ${CHAPTERS[i].slug.toUpperCase()}`} size={17} color="rgba(238,228,208,0.34)" tracking={0.24} />
-    {note && <Mono x={1400} y={1958} text={note} size={17} color="rgba(238,228,208,0.3)" tracking={0.2} anchor="end" />}
+    {note && <Mono x={1400} y={1958} text={note} size={17} color="rgba(238,228,208,0.58)" tracking={0.2} anchor="end" />}
     {Array.from({ length: 12 }).map((_, k) => (
-      <rect key={k} x={40 + k * 20} y={1990} width={12} height={3} fill={k === i ? color : 'rgba(238,228,208,0.22)'} />
+      <rect key={k} x={40 + k * 20} y={1990} width={12} height={3} fill={k === i ? color : 'rgba(238,228,208,0.34)'} />
     ))}
     <PlateGrid color="rgba(238,228,208,1)" opacity={0.05} />
     <ProgressRail i={i} t={t} color={color} />
@@ -76,8 +76,8 @@ export const Furniture: React.FC<{ i: number; t: number; color: string; note?: s
     <MicroRuler t={t} color={color} />
     <ExposureDial i={i} t={t} color={color} />
     <PlateHeader i={i} t={t} dur={CHAPTERS[i].end - CHAPTERS[i].start} color={color} />
-    <DotField x={118} y={150} w={210} h={54} cols={22} rows={5} color="rgba(238,228,208,0.5)" opacity={0.16} />
-    <DotField x={1104} y={1852} w={226} h={58} cols={24} rows={5} color="rgba(238,228,208,0.5)" opacity={0.12} />
+    <DotField x={118} y={150} w={210} h={54} cols={22} rows={5} color="rgba(238,228,208,0.64)" opacity={0.16} />
+    <DotField x={1104} y={1852} w={226} h={58} cols={24} rows={5} color="rgba(238,228,208,0.64)" opacity={0.12} />
     <PlateFoot i={i} />
     <CornerStamp i={i} color={color} />
     <FilmEdge />
@@ -145,7 +145,7 @@ const ProgressRail: React.FC<{ i: number; t: number; color: string }> = ({ i, t,
               fontFamily={IDENTITY.fontMono}
               fontSize={11}
               letterSpacing="0.14em"
-              fill={cur ? color : past ? 'rgba(238,228,208,0.3)' : 'rgba(238,228,208,0.16)'}
+              fill={cur ? color : past ? 'rgba(238,228,208,0.58)' : 'rgba(238,228,208,0.16)'}
             >
               {ROMAN[k]}
             </text>
@@ -190,7 +190,7 @@ const MicroRuler: React.FC<{ t: number; color: string }> = ({ t, color: _color }
           textAnchor="end"
           fontFamily={IDENTITY.fontMono}
           fontSize={10}
-          fill="rgba(238,228,208,0.26)"
+          fill="rgba(238,228,208,0.50)"
         >
           {k}
         </text>
@@ -207,7 +207,7 @@ const RailLabel: React.FC<{ x: number; y: number; text: string; flip?: boolean }
     fontFamily={IDENTITY.fontMono}
     fontSize={9}
     letterSpacing="0.36em"
-    fill="rgba(238,228,208,0.22)"
+    fill="rgba(238,228,208,0.34)"
   >
     {text}
   </text>
@@ -273,7 +273,7 @@ const PlateHeader: React.FC<{ i: number; t: number; dur: number; color: string }
     <g>
       <rect x={1108} y={228} width={4} height={12} fill={color} opacity={0.85} />
       <Mono x={1330} y={236} text={`SPESIMEN ${String(i + 1).padStart(2, '0')} / 12 · 90 FPS`}
-        size={12} color="rgba(238,228,208,0.5)" tracking={0.22} anchor="end" />
+        size={12} color="rgba(238,228,208,0.64)" tracking={0.22} anchor="end" />
       <Mono
         x={1330}
         y={258}
@@ -296,13 +296,13 @@ const PlateFoot: React.FC<{ i: number }> = ({ i }) => {
   return (
     <g opacity={0.9}>
       <line x1={110} y1={1912} x2={1330} y2={1912} stroke="rgba(238,228,208,0.1)" strokeWidth={1} />
-      <Mono x={110} y={1934} text={`DURASI ${dur.toFixed(1)} DETIK`} size={11} color="rgba(238,228,208,0.26)" tracking={0.2} />
+      <Mono x={110} y={1934} text={`DURASI ${dur.toFixed(1)} DETIK`} size={11} color="rgba(238,228,208,0.50)" tracking={0.2} />
       <Mono
         x={1050}
         y={1934}
         text={`FR ${fmtInt(ch.start * 90)} – ${fmtInt(ch.end * 90)}`}
         size={11}
-        color="rgba(238,228,208,0.26)"
+        color="rgba(238,228,208,0.50)"
         tracking={0.18}
         anchor="end"
       />
@@ -321,7 +321,7 @@ const CornerStamp: React.FC<{ i: number; color: string }> = ({ i, color }) => (
       fontFamily={IDENTITY.fontMono}
       fontSize={11}
       letterSpacing="0.32em"
-      fill="rgba(238,228,208,0.22)"
+      fill="rgba(238,228,208,0.34)"
     >
       {`NAYSI · ASTRONOMI · PLAT ${String(i + 1).padStart(2, '0')}`}
     </text>
@@ -333,10 +333,10 @@ const CornerStamp: React.FC<{ i: number; color: string }> = ({ i, color }) => (
 const FilmEdge: React.FC = () => (
   <g opacity={0.22}>
     {Array.from({ length: 17 }).map((_, k) => (
-      <rect key={`l${k}`} x={16} y={200 + k * 104} width={7} height={26} rx={2} fill="rgba(238,228,208,0.5)" />
+      <rect key={`l${k}`} x={16} y={200 + k * 104} width={7} height={26} rx={2} fill="rgba(238,228,208,0.64)" />
     ))}
     {Array.from({ length: 17 }).map((_, k) => (
-      <rect key={`r${k}`} x={1417} y={200 + k * 104} width={7} height={26} rx={2} fill="rgba(238,228,208,0.5)" />
+      <rect key={`r${k}`} x={1417} y={200 + k * 104} width={7} height={26} rx={2} fill="rgba(238,228,208,0.64)" />
     ))}
   </g>
 );
@@ -352,7 +352,7 @@ const GridCoords: React.FC = () => (
         fontFamily={IDENTITY.fontMono}
         fontSize={9}
         letterSpacing="0.1em"
-        fill="rgba(238,228,208,0.35)"
+        fill="rgba(238,228,208,0.48)"
       >
         {letter}
       </text>
@@ -365,7 +365,7 @@ const GridCoords: React.FC = () => (
         fontFamily={IDENTITY.fontMono}
         fontSize={9}
         letterSpacing="0.1em"
-        fill="rgba(238,228,208,0.26)"
+        fill="rgba(238,228,208,0.50)"
         opacity={0}
       >
         {num}
@@ -419,7 +419,7 @@ export const Stage: React.FC<{ i: number; children: React.ReactNode; note?: stri
           inset: 0,
           pointerEvents: 'none',
           background:
-            'radial-gradient(128% 92% at 50% 44%, rgba(0,0,0,0) 44%, rgba(0,0,0,0.2) 76%, rgba(0,0,0,0.5) 100%)',
+            'radial-gradient(128% 92% at 50% 44%, rgba(0,0,0,0) 46%, rgba(0,0,0,0.16) 78%, rgba(0,0,0,0.4) 100%)',
         }}
       />
       <div
@@ -551,8 +551,8 @@ const InsetLimbDarkening: React.FC<{ t: number; color: string }> = ({ t, color }
       {Array.from({ length: 5 }).map((_, k) => (
         <line key={k} x1={gx} y1={gy - (k / 4) * gh} x2={gx + gw} y2={gy - (k / 4) * gh} stroke="rgba(238,228,208,0.09)" strokeWidth={1} />
       ))}
-      <line x1={gx} y1={gy} x2={gx + gw} y2={gy} stroke="rgba(238,228,208,0.3)" strokeWidth={1} />
-      <line x1={gx} y1={gy} x2={gx} y2={gy - gh} stroke="rgba(238,228,208,0.3)" strokeWidth={1} />
+      <line x1={gx} y1={gy} x2={gx + gw} y2={gy} stroke="rgba(238,228,208,0.58)" strokeWidth={1} />
+      <line x1={gx} y1={gy} x2={gx} y2={gy - gh} stroke="rgba(238,228,208,0.58)" strokeWidth={1} />
       <path d={curve} fill="none" stroke={color} strokeWidth={2.2} strokeDasharray="900" strokeDashoffset={900 * (1 - sweep)} />
       {[
         ['0', 0],
@@ -560,15 +560,15 @@ const InsetLimbDarkening: React.FC<{ t: number; color: string }> = ({ t, color }
         ['1,0', 1],
       ].map(([label, u], k) => (
         <g key={k}>
-          <line x1={gx + Number(u) * gw} y1={gy} x2={gx + Number(u) * gw} y2={gy + 7} stroke="rgba(238,228,208,0.35)" strokeWidth={1} />
+          <line x1={gx + Number(u) * gw} y1={gy} x2={gx + Number(u) * gw} y2={gy + 7} stroke="rgba(238,228,208,0.48)" strokeWidth={1} />
           <text x={gx + Number(u) * gw} y={gy + 24} textAnchor="middle" fontFamily={IDENTITY.fontMono} fontSize={11} fill="rgba(238,228,208,0.34)">
             {label}
           </text>
         </g>
       ))}
-      <Mono x={gx + gw * 0.5} y={y + h - 16} text="JARAK DARI PUSAT PIRINGAN" size={11} color="rgba(238,228,208,0.26)" tracking={0.18} anchor="middle" />
-      <Mono x={x + 16} y={gy + 60} text="TEPI PIRINGAN LEBIH DINGIN ± 2.000 K" size={10} color="rgba(238,228,208,0.22)" tracking={0.14} />
-      <Mono x={x + w - 16} y={gy - gh + 4} text="1,0" size={11} color="rgba(238,228,208,0.3)" tracking={0.14} anchor="end" />
+      <Mono x={gx + gw * 0.5} y={y + h - 16} text="JARAK DARI PUSAT PIRINGAN" size={11} color="rgba(238,228,208,0.50)" tracking={0.18} anchor="middle" />
+      <Mono x={x + 16} y={gy + 60} text="TEPI PIRINGAN LEBIH DINGIN ± 2.000 K" size={10} color="rgba(238,228,208,0.34)" tracking={0.14} />
+      <Mono x={x + w - 16} y={gy - gh + 4} text="1,0" size={11} color="rgba(238,228,208,0.58)" tracking={0.14} anchor="end" />
     </InsetFrame>
   );
 };
@@ -582,7 +582,7 @@ const InsetDivision: React.FC<{ t: number; color: string }> = ({ t, color }) => 
   return (
     <InsetFrame x={x} y={y} w={w} h={h} fig="2.1" title="PEMBAGIAN PANJANG" note="SATUAN: DETIK" color={color} p={prog(t, 0.4, 1.3)}>
       <Mono x={x + 20} y={y + 66} text="299 792" size={17} color="rgba(238,228,208,0.6)" tracking={0.16} />
-      <line x1={x + 20} y1={y + 76} x2={x + w - 20} y2={y + 76} stroke="rgba(238,228,208,0.22)" strokeWidth={1} />
+      <line x1={x + 20} y1={y + 76} x2={x + w - 20} y2={y + 76} stroke="rgba(238,228,208,0.34)" strokeWidth={1} />
       <Mono x={x + 20} y={y + 100} text="149 600 000" size={17} color="rgba(238,228,208,0.72)" tracking={0.16} />
       <Mono x={x + w - 20} y={y + 100} text="4" size={17} color="rgba(238,228,208,0.4)" tracking={0.1} anchor="end" />
       <Mono x={x + 20} y={y + 126} text="− 119 916 800" size={15} color="rgba(238,228,208,0.34)" tracking={0.14} />
@@ -789,7 +789,7 @@ const InsetUnitChain: React.FC<{ t: number; color: string }> = ({ t, color }) =>
         const yy = y + 56 + k * 27;
         return (
           <g key={k} opacity={p}>
-            <Mono x={x + 20} y={yy} text={label} size={11} color="rgba(238,228,208,0.42)" tracking={0.14} />
+            <Mono x={x + 20} y={yy} text={label} size={11} color="rgba(238,228,208,0.56)" tracking={0.14} />
             <line x1={x + 168} y1={yy - 4} x2={x + 246} y2={yy - 4} stroke="rgba(238,228,208,0.16)" strokeWidth={1} strokeDasharray="2 5" />
             <Mono x={x + w - 20} y={yy} text={val} size={12} color={at > 0.8 ? color : 'rgba(238,228,208,0.7)'} tracking={0.1} anchor="end" />
           </g>
@@ -804,77 +804,24 @@ const InsetLogScale: React.FC<{ t: number; color: string }> = ({ t, color }) => 
   const y = 644;
   const w = 468;
   const h = 206;
-  const bx = x + 34;
-  const by = y + 128;
-  const bw = w - 68;
-  const LO = 3; // 10^3 m = 1 km
-  const SPAN = 16; // -> 10^19 m
-  const at = (logm: number) => bx + ((logm - LO) / SPAN) * bw;
-  const sweep = easeOutCubic(prog(t, 2.0, 4.0));
-  const bands: [number, number, string][] = [
-    [3, 11.17, 'TATA SURYA'],
-    [11.17, 15.98, 'ANTARBINTANG'],
-    [15.98, 19, 'GALAKSI'],
+  // the hero plate already carries the log ruler, so this card answers the
+  // question the ruler raises: when did that light actually leave?
+  const rows: [string, string, string][] = [
+    ['PROXIMA', '4,2 th cahaya', 'berangkat saat kamu masih kecil'],
+    ['BETELGEUSE', '548 th cahaya', 'berangkat sebelum Colombus'],
+    ['ANDROMEDA', '2,5 juta th', 'berangkat sebelum manusia ada'],
   ];
   return (
-    <InsetFrame x={x} y={y} w={w} h={h} fig="3.2" title="SKALA LOGARITMIK" note="TIAP LANGKAH 10× · 10³ → 10¹⁹ m" color={color} p={prog(t, 1.6, 2.6)}>
-      <defs>
-        <linearGradient id="logbar-3" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="rgba(238,228,208,0.18)" />
-          <stop offset="100%" stopColor={color} stopOpacity={0.85} />
-        </linearGradient>
-      </defs>
-
-      {/* decades */}
-      {Array.from({ length: 17 }).map((_, k) => {
-        const px = at(LO + k);
-        const major = k % 4 === 0;
-        return (
-          <line key={k} x1={px} y1={by} x2={px} y2={by + (major ? 13 : 7)}
-            stroke="rgba(238,228,208,0.3)" strokeWidth={major ? 1.4 : 1}
-            opacity={k / 16 <= sweep + 0.001 ? 1 : 0.18} />
-        );
-      })}
-      <line x1={bx} y1={by} x2={bx + bw} y2={by} stroke="rgba(238,228,208,0.3)" strokeWidth={1.4} />
-      <rect x={bx} y={by - 9} width={bw * sweep} height={6} fill="url(#logbar-3)" rx={3} />
-      <circle cx={at(LO) + bw * sweep} cy={by - 6} r={5.5} fill={color} opacity={easeOutCubic(prog(t, 2.0, 2.6))} />
-      <text x={bx + bw} y={by - 20} textAnchor="end" fontFamily={IDENTITY.fontMono} fontSize={13}
-        fill="rgba(238,228,208,0.42)" letterSpacing="0.16em">
-        {`10^${(LO + SPAN * sweep).toFixed(0)} m`}
-      </text>
-
-      {/* named distances */}
-      <g opacity={easeOutCubic(prog(t, 2.5, 3.2))}>
-        <line x1={at(3)} y1={by - 4} x2={at(3)} y2={by - 40} stroke="rgba(238,228,208,0.5)" strokeWidth={1.2} />
-        <text x={at(3)} y={by - 46} fontFamily={IDENTITY.fontMono} fontSize={15} fill="rgba(238,228,208,0.85)" letterSpacing="0.08em">1 KM</text>
-      </g>
-      <g opacity={easeOutCubic(prog(t, 3.0, 3.7))}>
-        <line x1={at(11.17)} y1={by - 4} x2={at(11.17)} y2={by - 26} stroke="rgba(238,228,208,0.5)" strokeWidth={1.2} />
-        <circle cx={at(11.17)} cy={by} r={4} fill={color} />
-        <text x={at(11.17)} y={by - 32} textAnchor="middle" fontFamily={IDENTITY.fontMono} fontSize={15} fill="rgba(238,228,208,0.92)" letterSpacing="0.06em">1 SA</text>
-        <text x={at(11.17)} y={by - 14} textAnchor="middle" fontFamily={IDENTITY.fontMono} fontSize={12} fill={color} letterSpacing="0.1em">8 MNT 19</text>
-      </g>
-      <g opacity={easeOutCubic(prog(t, 3.5, 4.2))}>
-        <line x1={at(15.98)} y1={by - 4} x2={at(15.98)} y2={by - 56} stroke="rgba(238,228,208,0.5)" strokeWidth={1.2} />
-        <circle cx={at(15.98)} cy={by} r={4} fill={color} />
-        <text x={at(15.98)} y={by - 62} textAnchor="middle" fontFamily={IDENTITY.fontMono} fontSize={14} fill="rgba(238,228,208,0.88)" letterSpacing="0.05em">PROXIMA 4,2 TH</text>
-      </g>
-      <g opacity={easeOutCubic(prog(t, 4.0, 4.7))}>
-        <line x1={at(19)} y1={by - 4} x2={at(19)} y2={by - 40} stroke="rgba(238,228,208,0.5)" strokeWidth={1.2} />
-        <circle cx={at(19)} cy={by} r={4} fill={color} />
-        <text x={at(19)} y={by - 46} textAnchor="end" fontFamily={IDENTITY.fontMono} fontSize={15} fill="rgba(238,228,208,0.88)" letterSpacing="0.06em">1.000 TH</text>
-      </g>
-
-      {/* zones under the ruler */}
-      {bands.map(([l0, l1, name], k) => {
-        const bxp = at(l0);
-        const bwid = at(l1) - at(l0);
-        const p = easeOutCubic(prog(t, 3.0 + k * 0.35, 3.6 + k * 0.35));
+    <InsetFrame x={x} y={y} w={w} h={h} fig="3.2" title="KAPAN CAHAYA BERANGKAT" note="JARAK = WAKTU LAMPAU" color={color} p={prog(t, 2.2, 3.1)}>
+      {rows.map(([name, dist, when], k) => {
+        const p = easeOutCubic(prog(t, 3.0 + k * 0.55, 3.6 + k * 0.55));
+        const yy = y + 52 + k * 44;
         return (
           <g key={name} opacity={p}>
-            <rect x={bxp} y={by + 18} width={bwid} height={20} fill="rgba(238,228,208,0.05)" stroke="rgba(238,228,208,0.16)" strokeWidth={1} />
-            <text x={bxp + bwid / 2} y={by + 33} textAnchor="middle" fontFamily={IDENTITY.fontMono} fontSize={11}
-              fill="rgba(238,228,208,0.5)" letterSpacing="0.12em">{name}</text>
+            <line x1={x + 14} y1={yy + 26} x2={x + w - 14} y2={yy + 26} stroke="rgba(238,228,208,0.12)" strokeWidth={1} />
+            <text x={x + 14} y={yy} fontFamily={IDENTITY.fontMono} fontSize={14} letterSpacing="0.18em" fill="rgba(238,228,208,0.9)">{name}</text>
+            <text x={x + 14} y={yy + 18} fontFamily={IDENTITY.fontMono} fontSize={12} letterSpacing="0.12em" fill={color}>{dist}</text>
+            <text x={x + w - 14} y={yy + 18} textAnchor="end" fontFamily={IDENTITY.fontSerif} fontStyle="italic" fontSize={17} fill="rgba(238,228,208,0.72)">{when}</text>
           </g>
         );
       })}
@@ -915,17 +862,17 @@ const InsetThermo: React.FC<{ t: number; color: string }> = ({ t, color }) => {
       <text x={at(-73) - 10} y={by - 30} textAnchor="end" fontFamily={IDENTITY.fontMono} fontSize={13}
         fill="rgba(160,204,226,0.75)" letterSpacing="0.14em" opacity={p(0)}>ZONA STABIL</text>
 
-      <line x1={bx} y1={by} x2={bx + bw} y2={by} stroke="rgba(238,228,208,0.3)" strokeWidth={1.4} />
+      <line x1={bx} y1={by} x2={bx + bw} y2={by} stroke="rgba(238,228,208,0.58)" strokeWidth={1.4} />
       {Array.from({ length: 30 }).map((_, k) => {
         const px = bx + (bw * k) / 29;
         const major = k % 5 === 0;
-        return <line key={k} x1={px} y1={by} x2={px} y2={by + (major ? 12 : 6)} stroke="rgba(238,228,208,0.26)" strokeWidth={major ? 1.3 : 1} />;
+        return <line key={k} x1={px} y1={by} x2={px} y2={by + (major ? 12 : 6)} stroke="rgba(238,228,208,0.50)" strokeWidth={major ? 1.3 : 1} />;
       })}
 
       {/* facts, staggered so nothing touches */}
       <g opacity={p(1)}>
-        <line x1={at(15)} y1={by - 4} x2={at(15)} y2={by - 44} stroke="rgba(238,228,208,0.45)" strokeWidth={1.2} />
-        <line x1={at(15)} y1={by - 44} x2={at(15) - 12} y2={by - 44} stroke="rgba(238,228,208,0.45)" strokeWidth={1.2} />
+        <line x1={at(15)} y1={by - 4} x2={at(15)} y2={by - 44} stroke="rgba(238,228,208,0.58)" strokeWidth={1.2} />
+        <line x1={at(15)} y1={by - 44} x2={at(15) - 12} y2={by - 44} stroke="rgba(238,228,208,0.58)" strokeWidth={1.2} />
         <circle cx={at(15)} cy={by} r={4} fill={color} />
         <text x={at(15) - 20} y={by - 39} textAnchor="end" fontFamily={IDENTITY.fontMono} fontSize={14} fill="rgba(238,228,208,0.9)" letterSpacing="0.06em">+15 °C · SEKARANG</text>
       </g>
@@ -948,7 +895,7 @@ const InsetThermo: React.FC<{ t: number; color: string }> = ({ t, color }) => {
         <circle cx={at(-240)} cy={by} r={4} fill={color} />
         <text x={at(-240)} y={by + 32} textAnchor="middle" fontFamily={IDENTITY.fontMono} fontSize={14} fill="rgba(238,228,208,0.7)" letterSpacing="0.06em">−240</text>
       </g>
-      <Mono x={at(0)} y={by + 32} text="AIR MEMBEKU" size={12} color="rgba(238,228,208,0.35)" tracking={0.12} anchor="middle" />
+      <Mono x={at(0)} y={by + 32} text="AIR MEMBEKU" size={12} color="rgba(238,228,208,0.48)" tracking={0.12} anchor="middle" />
     </InsetFrame>
   );
 };
@@ -978,16 +925,16 @@ const InsetGravityDelay: React.FC<{ t: number; color: string }> = ({ t, color })
         return (
           <g key={k}>
             <line x1={px} y1={by - 16} x2={px} y2={by + 16} stroke="rgba(8,8,10,0.6)" strokeWidth={1.4} />
-            <text x={px} y={by + 40} textAnchor="middle" fontFamily={IDENTITY.fontMono} fontSize={13} fill="rgba(238,228,208,0.36)">
+            <text x={px} y={by + 40} textAnchor="middle" fontFamily={IDENTITY.fontMono} fontSize={13} fill="rgba(238,228,208,0.50)">
               {label}
             </text>
           </g>
         );
       })}
-      <Mono x={bx} y={by - 30} text="ORBIT MASIH BERJALAN" size={13} color="rgba(238,228,208,0.42)" tracking={0.16} />
+      <Mono x={bx} y={by - 30} text="ORBIT MASIH BERJALAN" size={13} color="rgba(238,228,208,0.56)" tracking={0.16} />
       <Mono x={bx + bw} y={by - 30} text="ORBIT LEPAS" size={13} color={color} tracking={0.16} anchor="end" />
       <Mono x={bx} y={y + h - 18} text="GRAVITASI MERAMBAT DENGAN c — BUKAN SEGERA" size={13} color="rgba(238,228,208,0.28)" tracking={0.12} />
-      <Mono x={bx + bw} y={y + h - 18} text="8 MNT 19 DTK" size={13} color="rgba(238,228,208,0.3)" tracking={0.14} anchor="end" />
+      <Mono x={bx + bw} y={y + h - 18} text="8 MNT 19 DTK" size={13} color="rgba(238,228,208,0.58)" tracking={0.14} anchor="end" />
     </InsetFrame>
   );
 };
@@ -1108,7 +1055,7 @@ const InsetChemistry: React.FC<{ t: number; color: string }> = ({ t, color }) =>
       <Mono x={x + 242} y={y + 138} text="TANPA FOTON" size={14} color="rgba(238,228,208,0.44)" tracking={0.2} />
       <Mono x={x + 242} y={y + 158} text="TANPA KLOROFIL" size={14} color="rgba(238,228,208,0.44)" tracking={0.2} />
       <Mono x={x + 242} y={y + 178} text="TANPA MATAHARI" size={14} color="rgba(238,228,208,0.44)" tracking={0.2} />
-      <Mono x={x + 242} y={y + 218} text="BAKTERI → CACING → KEPITING" size={13} color="rgba(238,228,208,0.42)" tracking={0.14} />
+      <Mono x={x + 242} y={y + 218} text="BAKTERI → CACING → KEPITING" size={13} color="rgba(238,228,208,0.56)" tracking={0.14} />
       <Mono x={x + 242} y={y + 236} text="RANTAI MAKANAN TANPA FOTOSINTESIS" size={12} color="rgba(238,228,208,0.34)" tracking={0.12} />
       <Mono x={x + 20} y={y + h - 16} text="ENERGI DARI BATU, BUKAN DARI MATAHARI" size={12} color={color} tracking={0.16} />
     </InsetFrame>
@@ -1130,7 +1077,7 @@ const InsetEvolution: React.FC<{ t: number; color: string }> = ({ t, color }) =>
   ];
   return (
     <InsetFrame x={x} y={y} w={w} h={h} fig="10.1" title="EVOLUSI BINTANG" color={color} p={prog(t, 1.0, 1.9)}>
-      <line x1={x + 40} y1={y + 54} x2={x + 40} y2={y + h - 34} stroke="rgba(238,228,208,0.22)" strokeWidth={1.2} />
+      <line x1={x + 40} y1={y + 54} x2={x + 40} y2={y + h - 34} stroke="rgba(238,228,208,0.34)" strokeWidth={1.2} />
       {stages.map(([name, time, at], k) => {
         const p = easeOutCubic(prog(t, 1.4 + k * 0.6, 2.1 + k * 0.6));
         const yy = y + 62 + k * 50;
@@ -1142,7 +1089,7 @@ const InsetEvolution: React.FC<{ t: number; color: string }> = ({ t, color }) =>
             <text x={x + 72} y={yy - 2} fontFamily={IDENTITY.fontMono} fontSize={14} fill="rgba(238,228,208,0.62)" letterSpacing="0.12em">
               {name}
             </text>
-            <text x={x + 72} y={yy + 16} fontFamily={IDENTITY.fontMono} fontSize={13} fill="rgba(238,228,208,0.3)" letterSpacing="0.14em">
+            <text x={x + 72} y={yy + 16} fontFamily={IDENTITY.fontMono} fontSize={13} fill="rgba(238,228,208,0.58)" letterSpacing="0.14em">
               {time}
             </text>
           </g>
@@ -1171,7 +1118,7 @@ const InsetDwarfTable: React.FC<{ t: number; color: string }> = ({ t, color }) =
         const yy = y + 70 + idx * 32;
         return (
           <g key={k} opacity={p}>
-            <Mono x={x + 20} y={yy} text={k} size={15} color="rgba(238,228,208,0.42)" tracking={0.2} />
+            <Mono x={x + 20} y={yy} text={k} size={15} color="rgba(238,228,208,0.56)" tracking={0.2} />
             <line x1={x + 168} y1={yy - 4} x2={x + 386} y2={yy - 4} stroke="rgba(238,228,208,0.16)" strokeWidth={1} strokeDasharray="2 5" />
             <Mono x={x + w - 20} y={yy} text={v} size={13} color="rgba(238,228,208,0.74)" tracking={0.12} anchor="end" />
           </g>
@@ -1194,7 +1141,7 @@ const InsetLightTime: React.FC<{ t: number; color: string }> = ({ t, color }) =>
   const beam = easeOutCubic(prog(t, 0.8, 3.4));
   return (
     <InsetFrame x={x} y={y} w={w} h={h} fig="12.1" title="JALUR CAHAYA" note="8 MNT 20 DTK" color={color} p={prog(t, 0.5, 1.4)}>
-      <line x1={ax} y1={ay} x2={bx} y2={ay} stroke="rgba(238,228,208,0.22)" strokeWidth={1} strokeDasharray="5 7" />
+      <line x1={ax} y1={ay} x2={bx} y2={ay} stroke="rgba(238,228,208,0.34)" strokeWidth={1} strokeDasharray="5 7" />
       <circle cx={ax} cy={ay} r={22} fill="#F4C25E" opacity={0.9} />
       <circle cx={ax} cy={ay} r={30} fill="none" stroke="rgba(244,194,94,0.35)" strokeWidth={1} />
       <circle cx={bx} cy={ay} r={12} fill="#5E93B4" />
@@ -1206,9 +1153,9 @@ const InsetLightTime: React.FC<{ t: number; color: string }> = ({ t, color }) =>
       })}
       <Mono x={ax} y={ay - 44} text="MATAHARI" size={13} color="rgba(244,194,94,0.7)" tracking={0.2} />
       <Mono x={bx} y={ay - 44} text="BUMI" size={13} color="rgba(140,180,205,0.7)" tracking={0.2} anchor="end" />
-      <Mono x={ax + 6} y={ay + 40} text="t = 0" size={13} color="rgba(238,228,208,0.3)" tracking={0.16} />
-      <Mono x={x + 20} y={y + 62} text="c = 299.792 km/dtk" size={13} color="rgba(238,228,208,0.26)" tracking={0.14} />
-      <Mono x={bx} y={ay + 40} text="t = 499 s" size={13} color="rgba(238,228,208,0.42)" tracking={0.16} anchor="end" />
+      <Mono x={ax + 6} y={ay + 40} text="t = 0" size={13} color="rgba(238,228,208,0.58)" tracking={0.16} />
+      <Mono x={x + 20} y={y + 62} text="c = 299.792 km/dtk" size={13} color="rgba(238,228,208,0.50)" tracking={0.14} />
+      <Mono x={bx} y={ay + 40} text="t = 499 s" size={13} color="rgba(238,228,208,0.56)" tracking={0.16} anchor="end" />
       <Mono x={x + 20} y={y + h - 46} text="YANG KAMU LIHAT: SELALU MASA LALU" size={13} color={color} tracking={0.16} />
       <Mono x={x + 20} y={y + h - 24} text="SELISIH = 8 MENIT 19 DETIK" size={13} color="rgba(238,228,208,0.34)" tracking={0.14} />
     </InsetFrame>
@@ -1322,9 +1269,10 @@ export const Scene02: React.FC = () => {
     { label: 'JARAK MATAHARI – BUMI', unit: 'KM', at: 0.5, to: 149600000 },
     { label: 'KECEPATAN CAHAYA', unit: 'KM / DETIK', at: 2.4, to: 299792 },
   ];
-  // the quotient appears on the word, not on a guessed second
-  const b499 = Math.max(4.2, findBeat(1, '499', 5.0));
-  const bDiv = Math.max(3.4, findBeat(1, 'dibagi', 4.2));
+  // "Hasilnya empat ratus sembilan puluh sembilan detik." — the divider lands
+  // on "Hasilnya", the counter settles on the final "sembilan".
+  const bDiv = Math.max(4.0, findWord(1, 'hasilnya', 6.5));
+  const b499 = bDiv;
 
   return (
     <Stage i={1} note="ARITMETIKA CAHAYA">
@@ -1362,7 +1310,7 @@ export const Scene02: React.FC = () => {
 
           <g opacity={easeOutCubic(prog(rawT, b499 - 0.25, b499 + 0.35))}>
             <Mono x={116} y={1520} text="HASIL" size={22} color={art.accent} tracking={0.3} />
-            <Counter x={104} y={1780} from={0} to={499} localSec={rawT} startSec={b499} durSec={1.5} size={290} color={art.ink} weight={400} tracking="-0.035em" />
+            <Counter x={104} y={1780} from={0} to={499} localSec={rawT} startSec={b499} durSec={1.9} size={290} color={art.ink} weight={400} tracking="-0.035em" />
             <Mono x={1324} y={1706} text="DETIK" size={44} color="rgba(243,233,214,0.45)" tracking={0.2} anchor="end" />
             
             <Hatch x={116} y={1580} w={520} h={170} step={7} angle={62} color="rgba(232,196,150,0.5)" opacity={0.13} />
@@ -1539,7 +1487,8 @@ export const Scene05: React.FC = () => {
   const sx = 320;
   const sy = 1380;
   const launch = easeOutCubic(prog(t, 1.2, 3.6));
-  const bEsc = Math.max(2.8, findBeat(4, '107.000', 3.2));
+  // "dengan kecepatan seratus tujuh ribu kilometer per jam."
+  const bEsc = Math.max(2.8, findWord(4, 'seratus', 5.1) - 0.3);
 
   return (
     <Stage i={4} note="VEKTOR LEPAS">
@@ -1573,7 +1522,7 @@ export const Scene05: React.FC = () => {
 
           <g opacity={easeOutCubic(prog(rawT, bEsc - 0.3, bEsc + 0.3))}>
             <Mono x={116} y={1500} text="KECEPATAN LEPAS" size={22} color={art.soft} tracking={0.28} />
-            <Counter x={108} y={1700} from={0} to={107000} localSec={rawT} startSec={bEsc} durSec={2.0} size={166} color={art.ink} weight={400} />
+            <Counter x={108} y={1700} from={0} to={107000} localSec={rawT} startSec={bEsc} durSec={1.3} size={166} color={art.ink} weight={400} />
             <Mono x={116} y={1762} text="KILOMETER / JAM" size={30} color={art.accent} tracking={0.2} />
             <Mono x={1324} y={1700} text="≈ 29,8 KM / DETIK" size={24} color="rgba(233,238,244,0.45)" tracking={0.14} anchor="end" />
           </g>
@@ -1605,13 +1554,13 @@ export const Scene06: React.FC = () => {
 
   const pts: readonly [number, number][] = [[0, 15], [0.5, 6], [1, -2], [2, -9], [4, -14], [7, -18], [14, -26], [30, -40], [90, -58], [180, -66], [365, -73]];
   const gx0 = 150;
-  const gx1 = 1290;
+  const gx1 = 1010; // stops short of the thermometer column
   const gy0 = 1780;
   const gy1 = 1160;
   const px = (d: number) => gx0 + (d <= 1 ? 0 : Math.log10(d) / Math.log10(365)) * (gx1 - gx0);
   const py = (c: number) => gy0 - ((c + 80) / 100) * (gy0 - gy1);
   // the curve draws on the word, then the event pins follow it
-  const curveAt = Math.max(0.9, findBeat(5, 'suhu', 1.4));
+  const curveAt = Math.max(0.9, findWord(5, 'suhu', 2.9) - 0.6);
   const curve = easeOutCubic(prog(rawT, curveAt, curveAt + 3.0));
 
   return (
@@ -1625,17 +1574,17 @@ export const Scene06: React.FC = () => {
 
           <Bloom id="cold-haze" cx={1120} cy={1120} r={420} color="rgba(96,158,196,0.3)" t={t} speed={0.55} base={0.6} amp={0.18} />
           <ThermoGauge x={1092} y={880} h={560} value={temp} min={-100} max={30} color={art.accent} cold="#2F6E92" t={t} />
-          <Mono x={1092} y={1560} text="SUHU RATA-RATA" size={18} color="rgba(226,240,248,0.45)" tracking={0.24} anchor="middle" />
+          <Mono x={1092} y={1560} text="SUHU RATA-RATA" size={18} color="rgba(226,240,248,0.60)" tracking={0.24} anchor="middle" />
 
           <g opacity={easeOutCubic(prog(t, 0.4, 1.4))}>
             <BigNumber x={108} y={1010} value={temp > -0.5 ? `+${Math.round(temp)}` : `${Math.round(temp)}`} size={230} color={art.ink} />
             <BigNumber x={430} y={940} value="°C" size={100} color={art.accent} />
-            <RuleLine x1={116} y1={1052} x2={860} y2={1052} color="rgba(212,232,242,0.24)" />
-            <Mono x={116} y={1108} text="MINGGU 1 · RATA-RATA GLOBAL" size={20} color="rgba(226,240,248,0.5)" tracking={0.22} />
+            <RuleLine x1={116} y1={1052} x2={860} y2={1052} color="rgba(212,232,242,0.34)" />
+            <Mono x={116} y={1108} text="MINGGU 1 · RATA-RATA GLOBAL" size={20} color="rgba(226,240,248,0.65)" tracking={0.22} />
           </g>
 
           <g opacity={easeOutCubic(prog(t, 1.2, 2.2))}>
-            <Mono x={150} y={1120} text="SUHU PERMUKAAN · HARI KE-" size={18} color="rgba(226,240,248,0.5)" tracking={0.22} />
+            <Mono x={150} y={1120} text="SUHU PERMUKAAN · HARI KE-" size={18} color="rgba(226,240,248,0.65)" tracking={0.22} />
             <Mono x={gx1} y={1120} text="SEKALA LOG" size={15} color="rgba(226,240,248,0.3)" tracking={0.2} anchor="end" />
 
             <HairGrid x={gx0} y={gy1} w={gx1 - gx0} h={gy0 - gy1} cols={5} rows={5} opacity={0.7} />
@@ -1651,7 +1600,7 @@ export const Scene06: React.FC = () => {
               labels={['−80', '−60', '−40', '−20', '0', '+20']} domain={[-80, 20]} labelSize={17} progress={curve} />
             <Axis x={gx1} y={gy1} w={0} h={gy0 - gy1} side="left" ticks={[-112, -76, -40, -4, 32, 68]}
               labels={['−112', '−76', '−40', '−4', '+32', '+68']} domain={[-112, 68]} labelSize={15} progress={curve} />
-            <Mono x={gx1 + 12} y={gy1 - 14} text="°F" size={16} color="rgba(212,232,242,0.32)" tracking={0.16} />
+            <Mono x={gx1 + 12} y={gy1 - 14} text="°F" size={16} color="rgba(212,232,242,0.44)" tracking={0.16} />
 
             <AreaSeries uid="cool6" points={pts.map(([d, c]) => [px(d), py(c)] as [number, number])}
               color={art.accent} fillFrom="rgba(127,168,191,0.34)" fillTo="rgba(127,168,191,0)"
@@ -1664,7 +1613,7 @@ export const Scene06: React.FC = () => {
               { d: 365, c: -73, text: 'TAHUN 1', sub: '−73 °C', dy: 42 },
             ].map((m, k) => (
               <g key={m.text} opacity={easeOutCubic(prog(rawT, curveAt + 1.0 + k * 0.42, curveAt + 1.5 + k * 0.42))}>
-                <line x1={px(m.d)} y1={py(m.c)} x2={px(m.d)} y2={py(m.c) + m.dy} stroke="rgba(226,240,248,0.5)" strokeWidth={1.2} strokeDasharray="3 4" />
+                <line x1={px(m.d)} y1={py(m.c)} x2={px(m.d)} y2={py(m.c) + m.dy} stroke="rgba(226,240,248,0.65)" strokeWidth={1.2} strokeDasharray="3 4" />
                 <circle cx={px(m.d)} cy={py(m.c)} r={5.4} fill={art.ink} />
                 <circle cx={px(m.d)} cy={py(m.c)} r={10} fill="none" stroke={art.accent} strokeWidth={1.3} opacity={0.7} />
                 <text x={px(m.d)} y={py(m.c) + m.dy + (m.dy > 0 ? 18 : -8)} textAnchor="middle" fill="rgba(238,245,249,0.9)"
@@ -1749,8 +1698,8 @@ export const Scene07: React.FC = () => {
 export const Scene08: React.FC = () => {
   const { ch, art, localSec: rawT, dur } = useChapterClock(7);
   const t = rawT * TIMING_SCALE[7];
-  const b73 = Math.max(1.0, findBeat(7, '73', 1.3));
-  const bIce = Math.max(0.6, findBeat(7, 'es', 0.8));
+  // "Setahun kemudian, suhu permukaan sekitar minus tujuh puluh tiga derajat."
+  const b73 = Math.max(1.0, findWord(7, 'minus', 2.17));
   const ice = easeOutCubic(prog(t, 0.8, 4.6));
   const panelX = 116;
   const panelW = 1208;
@@ -1838,7 +1787,7 @@ export const Scene08: React.FC = () => {
             {[0, 1, 2, 3, 4].map((k) => (
               <g key={k}>
                 <line x1={panelX + 2} y1={skyY + k * 178} x2={panelX + 16} y2={skyY + k * 178} stroke="rgba(226,240,248,0.32)" strokeWidth={1.4} />
-                <text x={panelX + 24} y={skyY + k * 178 + 20} fill="rgba(226,240,248,0.4)" fontFamily={IDENTITY.fontMono} fontSize={13} letterSpacing="0.16em">
+                <text x={panelX + 24} y={skyY + k * 178 + 20} fill="rgba(226,240,248,0.56)" fontFamily={IDENTITY.fontMono} fontSize={13} letterSpacing="0.16em">
                   {k} km
                 </text>
               </g>
@@ -1851,10 +1800,10 @@ export const Scene08: React.FC = () => {
           <LeaderLabel from={[700, floorY - 30]} to={[1010, 1300]} text="PANAS INTI BUMI" sub="0,087 W/m²" anchor="start" progress={prog(t, 5.2, 6.2)} color="rgba(250,190,150,0.9)" size={21} />
 
           <g opacity={easeOutCubic(prog(rawT, b73 - 0.2, b73 + 0.6))}>
-            <Mono x={116} y={1600} text="SUHU PERMUKAAN · SETELAH SETAHUN" size={20} color="rgba(226,240,248,0.45)" tracking={0.2} />
+            <Mono x={116} y={1600} text="SUHU PERMUKAAN · SETELAH SETAHUN" size={20} color="rgba(226,240,248,0.60)" tracking={0.2} />
             <BigNumber x={108} y={1780} value="-73" size={186} color={art.ink} />
             <BigNumber x={470} y={1710} value="°C" size={96} color={art.accent} />
-            <Mono x={560} y={1770} text="DI ATAS ES BISA LEBIH RENDAH" size={18} color="rgba(226,240,248,0.4)" tracking={0.16} />
+            <Mono x={560} y={1770} text="DI ATAS ES BISA LEBIH RENDAH" size={18} color="rgba(226,240,248,0.56)" tracking={0.16} />
           </g>
           <InsetDepthLadder t={t} color={art.accent} />
           <ChapterEyebrow index={7} localSec={t} x={204} />
@@ -2020,7 +1969,8 @@ export const Scene09: React.FC = () => {
 export const Scene10: React.FC = () => {
   const { ch, art, localSec: rawT, dur } = useChapterClock(9);
   const t = rawT * TIMING_SCALE[9];
-  const bGiant = Math.max(2.0, findBeat(9, 'raksasa merah', 2.4));
+  // "habis, dan dia membengkak menjadi raksasa merah."
+  const bGiant = Math.max(2.0, findWord(9, 'membengkak', 6.27));
   const grow = easeOutCubic(prog(t, 1.0, 4.6));
 
   const bars = [
@@ -2098,7 +2048,6 @@ export const Scene10: React.FC = () => {
 export const Scene11: React.FC = () => {
   const { ch, art, localSec: rawT, dur } = useChapterClock(10);
   const t = rawT * TIMING_SCALE[10];
-  const bDwarf = Math.max(0.8, findBeat(10, '10.000', 1.2));
   const expand = easeOutCubic(prog(t, 1.0, 6.0));
 
   return (
