@@ -714,7 +714,7 @@ const InsetTrajectory: React.FC<{ t: number; color: string }> = ({ t, color }) =
   const sy = y + h - 46;
   const straight = easeOutCubic(prog(t, 1.6, 4.6));
   return (
-    <InsetFrame x={x} y={y} w={w} h={h} title="ORBIT → GARIS LURUS" note="TANPA GAYA TARIK" color={color} p={prog(t, 0.5, 1.4)}>
+    <InsetFrame x={x} y={y} w={w} h={h} fig="5.1" title="ORBIT → GARIS LURUS" note="TANPA GAYA TARIK" color={color} p={prog(t, 0.5, 1.4)}>
       <circle cx={sx} cy={sy} r={9} fill="#F4C25E" opacity={0.9} />
       <circle cx={sx} cy={sy} r={16} fill="none" stroke="rgba(244,194,94,0.3)" strokeWidth={1} />
       {[26, 44, 62].map((r, k) => (
@@ -1050,14 +1050,13 @@ const InsetChemistry: React.FC<{ t: number; color: string }> = ({ t, color }) =>
           </g>
         );
       })}
-      <Mono x={x + 242} y={y + 78} text="H2S + O2 → S + H2O" size={15} color="rgba(238,228,208,0.62)" tracking={0.12} />
-      <Mono x={x + 242} y={y + 100} text="+ ENERGI" size={15} color={color} tracking={0.14} />
-      <Mono x={x + 242} y={y + 138} text="TANPA FOTON" size={14} color="rgba(238,228,208,0.44)" tracking={0.2} />
-      <Mono x={x + 242} y={y + 158} text="TANPA KLOROFIL" size={14} color="rgba(238,228,208,0.44)" tracking={0.2} />
-      <Mono x={x + 242} y={y + 178} text="TANPA MATAHARI" size={14} color="rgba(238,228,208,0.44)" tracking={0.2} />
-      <Mono x={x + 242} y={y + 218} text="BAKTERI → CACING → KEPITING" size={13} color="rgba(238,228,208,0.56)" tracking={0.14} />
-      <Mono x={x + 242} y={y + 236} text="RANTAI MAKANAN TANPA FOTOSINTESIS" size={12} color="rgba(238,228,208,0.34)" tracking={0.12} />
-      <Mono x={x + 20} y={y + h - 16} text="ENERGI DARI BATU, BUKAN DARI MATAHARI" size={12} color={color} tracking={0.16} />
+      <Mono x={x + 206} y={y + 78} text="H2S + O2 → S + H2O" size={13.5} color="rgba(238,228,208,0.66)" tracking={0.06} />
+      <Mono x={x + 206} y={y + 100} text="+ ENERGI" size={13.5} color={color} tracking={0.1} />
+      <Mono x={x + 206} y={y + 138} text="TANPA FOTON" size={13} color="rgba(238,228,208,0.44)" tracking={0.2} />
+      <Mono x={x + 206} y={y + 158} text="TANPA KLOROFIL" size={13} color="rgba(238,228,208,0.44)" tracking={0.2} />
+      <Mono x={x + 206} y={y + 178} text="TANPA MATAHARI" size={13} color="rgba(238,228,208,0.44)" tracking={0.2} />
+      <Mono x={x + 206} y={y + 216} text="BAKTERI → CACING → KEPITING" size={11} color="rgba(238,228,208,0.58)" tracking={0.04} />
+            <Mono x={x + 20} y={y + h - 16} text="ENERGI DARI BATU, BUKAN DARI MATAHARI" size={12} color={color} tracking={0.16} />
     </InsetFrame>
   );
 };
@@ -1554,7 +1553,7 @@ export const Scene06: React.FC = () => {
 
   const pts: readonly [number, number][] = [[0, 15], [0.5, 6], [1, -2], [2, -9], [4, -14], [7, -18], [14, -26], [30, -40], [90, -58], [180, -66], [365, -73]];
   const gx0 = 150;
-  const gx1 = 1010; // stops short of the thermometer column
+  const gx1 = 960; // stops short of the thermometer column
   const gy0 = 1780;
   const gy1 = 1160;
   const px = (d: number) => gx0 + (d <= 1 ? 0 : Math.log10(d) / Math.log10(365)) * (gx1 - gx0);
@@ -1584,8 +1583,6 @@ export const Scene06: React.FC = () => {
           </g>
 
           <g opacity={easeOutCubic(prog(t, 1.2, 2.2))}>
-            <Mono x={150} y={1120} text="SUHU PERMUKAAN · HARI KE-" size={18} color="rgba(226,240,248,0.65)" tracking={0.22} />
-            <Mono x={gx1} y={1120} text="SEKALA LOG" size={15} color="rgba(226,240,248,0.3)" tracking={0.2} anchor="end" />
 
             <HairGrid x={gx0} y={gy1} w={gx1 - gx0} h={gy0 - gy1} cols={5} rows={5} opacity={0.7} />
 
@@ -1598,9 +1595,6 @@ export const Scene06: React.FC = () => {
               log domain={[1, 365]} labelSize={17} progress={curve} />
             <Axis x={gx0} y={gy1} w={0} h={gy0 - gy1} side="left" ticks={[-80, -60, -40, -20, 0, 20]}
               labels={['−80', '−60', '−40', '−20', '0', '+20']} domain={[-80, 20]} labelSize={17} progress={curve} />
-            <Axis x={gx1} y={gy1} w={0} h={gy0 - gy1} side="left" ticks={[-112, -76, -40, -4, 32, 68]}
-              labels={['−112', '−76', '−40', '−4', '+32', '+68']} domain={[-112, 68]} labelSize={15} progress={curve} />
-            <Mono x={gx1 + 12} y={gy1 - 14} text="°F" size={16} color="rgba(212,232,242,0.44)" tracking={0.16} />
 
             <AreaSeries uid="cool6" points={pts.map(([d, c]) => [px(d), py(c)] as [number, number])}
               color={art.accent} fillFrom="rgba(127,168,191,0.34)" fillTo="rgba(127,168,191,0)"
@@ -2175,7 +2169,6 @@ export const Scene12: React.FC = () => {
             <polygon points="254,722 882,1540 1210,1540 296,722" fill="url(#shaft12)" />
             <polygon points="296,722 858,1540 906,1540 300,722" fill="rgba(255,226,178,0.09)" />
             <polygon points="254,722 882,1540 894,1540 268,722" fill="rgba(255,246,222,0.12)" />
-            <ellipse cx={900} cy={1600} rx={350} ry={74} fill="rgba(255,206,140,0.2)" />
             {Array.from({ length: 40 }).map((_, i) => (
               <circle key={i} cx={300 + hash(i, 71) * 880 + Math.sin(t * 0.5 + i) * 12} cy={740 + hash(i, 72) * 800 - ((t * 14 + i * 9) % 140)}
                 r={1.4 + hash(i, 73) * 2.8} fill="rgba(255,226,180,0.6)" opacity={0.18 + hash(i, 74) * 0.5} />
