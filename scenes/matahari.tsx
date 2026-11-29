@@ -714,7 +714,7 @@ const InsetTrajectory: React.FC<{ t: number; color: string }> = ({ t, color }) =
   const sy = y + h - 46;
   const straight = easeOutCubic(prog(t, 1.6, 4.6));
   return (
-    <InsetFrame x={x} y={y} w={w} h={h} fig="5.1" title="ORBIT → GARIS LURUS" note="TANPA GAYA TARIK" color={color} p={prog(t, 0.5, 1.4)}>
+    <InsetFrame x={x} y={y} w={w} h={h} fig="5.1" title="ORBIT → GARIS LURUS" note="TANPA TARIK" color={color} p={prog(t, 0.5, 1.4)}>
       <circle cx={sx} cy={sy} r={9} fill="#F4C25E" opacity={0.9} />
       <circle cx={sx} cy={sy} r={16} fill="none" stroke="rgba(244,194,94,0.3)" strokeWidth={1} />
       {[26, 44, 62].map((r, k) => (
@@ -812,7 +812,7 @@ const InsetLogScale: React.FC<{ t: number; color: string }> = ({ t, color }) => 
     ['ANDROMEDA', '2,5 juta th', 'berangkat sebelum manusia ada'],
   ];
   return (
-    <InsetFrame x={x} y={y} w={w} h={h} fig="3.2" title="KAPAN CAHAYA BERANGKAT" note="JARAK = WAKTU LAMPAU" color={color} p={prog(t, 2.2, 3.1)}>
+    <InsetFrame x={x} y={y} w={w} h={h} fig="3.2" title="KAPAN CAHAYA BERANGKAT" note="JARAK = WAKTU" color={color} p={prog(t, 2.2, 3.1)}>
       {rows.map(([name, dist, when], k) => {
         const p = easeOutCubic(prog(t, 3.0 + k * 0.55, 3.6 + k * 0.55));
         const yy = y + 52 + k * 44;
@@ -1604,15 +1604,15 @@ export const Scene06: React.FC = () => {
             {[
               { d: 7, c: -18, text: 'MINGGU 1', sub: '−18 °C', dy: -34 },
               { d: 30, c: -40, text: 'BULAN 1', sub: '−40 °C', dy: -32 },
-              { d: 365, c: -73, text: 'TAHUN 1', sub: '−73 °C', dy: 42 },
+              { d: 365, c: -73, text: 'TAHUN 1', sub: '−73 °C', dy: -58, end: true },
             ].map((m, k) => (
               <g key={m.text} opacity={easeOutCubic(prog(rawT, curveAt + 1.0 + k * 0.42, curveAt + 1.5 + k * 0.42))}>
                 <line x1={px(m.d)} y1={py(m.c)} x2={px(m.d)} y2={py(m.c) + m.dy} stroke="rgba(226,240,248,0.65)" strokeWidth={1.2} strokeDasharray="3 4" />
                 <circle cx={px(m.d)} cy={py(m.c)} r={5.4} fill={art.ink} />
                 <circle cx={px(m.d)} cy={py(m.c)} r={10} fill="none" stroke={art.accent} strokeWidth={1.3} opacity={0.7} />
-                <text x={px(m.d)} y={py(m.c) + m.dy + (m.dy > 0 ? 18 : -8)} textAnchor="middle" fill="rgba(238,245,249,0.9)"
+                <text x={px(m.d)} y={py(m.c) + m.dy + (m.dy > 0 ? 18 : -8)} textAnchor={m.end ? 'end' : 'middle'} fill="rgba(238,245,249,0.9)"
                   fontFamily={IDENTITY.fontMono} fontSize={16} letterSpacing="0.16em">{m.text}</text>
-                <text x={px(m.d)} y={py(m.c) + m.dy + (m.dy > 0 ? 38 : 12)} textAnchor="middle" fill="rgba(198,226,240,0.55)"
+                <text x={px(m.d)} y={py(m.c) + m.dy + (m.dy > 0 ? 38 : 12)} textAnchor={m.end ? 'end' : 'middle'} fill="rgba(198,226,240,0.55)"
                   fontFamily={IDENTITY.fontMono} fontSize={15} letterSpacing="0.1em">{m.sub}</text>
               </g>
             ))}

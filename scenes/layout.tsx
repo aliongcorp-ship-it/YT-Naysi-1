@@ -43,6 +43,14 @@ export const Figure: React.FC<{
   const foot = footer || footerRight ? 22 : 0;
   const bodyY = y + head;
   const bodyH = h - head;
+  // the header is measured, not guessed: a long title pushes the note out
+  // (or drops it) instead of printing the two on top of each other.
+  const idxW = index ? Math.max(20, index.length * 9) : 0;
+  const titleX = x + (index ? 34 + idxW + 10 : 12);
+  const titleW = title.length * 10.8;
+  const noteRoom = x + w - 14 - (titleX + titleW) - 12;
+  const noteFit = (fs: number) => (note ? note.length * (fs * 0.62 + fs * 0.16) : 1e9) <= noteRoom;
+  const noteSize = !note ? 0 : noteFit(10.5) ? 10.5 : noteFit(9) ? 9 : 0;
   return (
     <g opacity={e}>
       {/* drop shadow + panel */}
@@ -73,7 +81,7 @@ export const Figure: React.FC<{
           </>
         )}
         <text
-          x={x + (index ? 62 : 12)}
+          x={titleX}
           y={y + 18}
           fontFamily={IDENTITY.fontMono}
           fontSize={12.5}
@@ -82,8 +90,8 @@ export const Figure: React.FC<{
         >
           {title}
         </text>
-        {note && (
-          <text x={x + w - 14} y={y + 18} textAnchor="end" fontFamily={IDENTITY.fontMono} fontSize={10.5} letterSpacing="0.16em" fill={LABEL_DIM}>
+        {note && noteSize > 0 && (
+          <text x={x + w - 14} y={y + 18} textAnchor="end" fontFamily={IDENTITY.fontMono} fontSize={noteSize} letterSpacing="0.16em" fill={LABEL_DIM}>
             {note}
           </text>
         )}
