@@ -5,6 +5,9 @@ name: Fetch reference voice
 # jadi runner dipakai sebagai jembatan.
 
 on:
+  push:
+    paths:
+      - '.github/workflows/ref-voice.yml'
   workflow_dispatch:
     inputs:
       file_id:
@@ -28,7 +31,7 @@ jobs:
           fi
       - name: Download from Drive
         env:
-          FILE_ID: ${{ inputs.file_id }}
+          FILE_ID: ${{ inputs.file_id || '1B7xqHkZZq0ipbOi7igYxrcPWVcPQyvH6' }}
         run: |
           set -x
           mkdir -p out
