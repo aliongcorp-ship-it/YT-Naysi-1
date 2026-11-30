@@ -188,3 +188,23 @@ plat 06 memakai empat penampang yang menyempit, tata letak bawah frame dirapikan
 Yang belum: plat 04 dan 05 masih paling longgar isinya (kolom kerak + strip
 kerak, dan tiga temuan + gauge) — perlu satu objek pendukung lagi per plat,
 bukan menambah teks. Angka-angka di §7 sudah dipakai apa adanya di layar.
+
+## 9. Pengiriman
+
+Diunggah 2026-11-30 dari rilis `kola-d888674` (commit `d888674`).
+
+| Item | Drive ID | Ukuran |
+| --- | --- | --- |
+| Master mp4 | `1F5RFLRtlHMNuiRi8sN4m8onAYp8K4LZp` | 22.839.907 B |
+| Paket YouTube txt | `1Qa6SApwQeM3SW-NTBIYZfrgK90IT7f8y` | 2.379 B |
+
+- Folder video: **YT Naysi / video short** → `1znRbjkt8wbZxuwPIWe_UMDiitmrw…`
+  (id lengkap: `1znRbjkt8wbZxuwPIWe_UMDiitmwQNtaT`).
+- Folder paket: **YT Naysi / paket** → `1Gd_POQqiDc2Se0Kby9-gYwGNr9jGfR5J`.
+- Nama berkas mengikuti pola sebelumnya: `<judul> - Naysi - 1440x2560 90fps.mp4`.
+
+Catatan: id folder pernah salah ketik (`…DiitmwuQNtaT`) dan menghasilkan 404.
+Ambil id folder dari hasil `list_files` induk, jangan pernah menyusun ulang.
+
+Status: **terkirim, belum disetujui**. Perbaikan yang masih terbuka ada di §8
+(plat 04 dan 05, ukuran label minimum 24 px).
