@@ -956,12 +956,12 @@ const KolaCaptions: React.FC<{ sec: number }> = ({ sec }) => {
         position: 'absolute',
         left: 0,
         right: 0,
-        bottom: 150,
-        height: 470,
+        bottom: 132,
+        height: 404,
         display: 'flex',
         alignItems: 'flex-end',
         justifyContent: 'center',
-        padding: '0 92px 24px',
+        padding: '0 92px 16px',
         pointerEvents: 'none',
         background: 'linear-gradient(180deg, rgba(6,9,12,0) 0%, rgba(6,9,12,0.62) 42%, rgba(6,9,12,0.9) 100%)',
       }}
@@ -1016,7 +1016,7 @@ const BigNumber: React.FC<{
   size?: number;
   reveal?: number;
   color?: string;
-}> = ({ value, unit, note, x = 96, y = 1960, size = 190, reveal = 1, color = P.chalk }) => {
+}> = ({ value, unit, note, x = 96, y = 1880, size = 190, reveal = 1, color = P.chalk }) => {
   const p = easeOutCubic(reveal);
   const dy = (1 - p) * 26;
   return (
@@ -1102,7 +1102,7 @@ const Plate1: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t }) =
   return (
     <g>
       <Derrick x={720} groundY={1580} height={660} draw={prog(t, 0.4, 2.2)} snow={1} />
-      <GroundCut x={430} y={1580} w={580} depth={380} reveal={prog(t, 2.4, 4.2)} />
+      <GroundCut x={430} y={1580} w={580} depth={300} reveal={prog(t, 2.4, 4.2)} />
       {/* ukuran menara 60 m */}
       <g opacity={easeOutCubic(prog(t, 1.8, 2.8))}>
         <line x1={1012} y1={1580} x2={1012} y2={920} stroke={P.mist} strokeWidth={1.4} />
@@ -1156,10 +1156,10 @@ const Plate3: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t }) =
     <g>
       <SlotScale x={600} groundY={1400} w={Math.max(3, 114 * easeOutCubic(prog(t, 0.4, 1.6)))} drop={250} reveal={prog(t, 0.2, 1.2)} />
       <HumanScale x={900} y={1400} h={840} reveal={prog(t, 1.2, 2.4)} />
-      <BigNumber value="23" unit="SENTIMETER" note="DIAMETER LUBANG — SELEBAR PIRING MAKAN" reveal={prog(t, 1.0, 2.0)} size={230} y={2110} />
+      <BigNumber value="23" unit="SENTIMETER" note="DIAMETER LUBANG — SELEBAR PIRING MAKAN" reveal={prog(t, 1.0, 2.0)} size={230} />
       <g opacity={easeOutCubic(prog(t, 2.0, 3.2))}>
-        <Mono x={96} y={1770} text={`JIKA LEBAR ${nf(1, 0)} METER, PANJANGNYA ${nf(53, 0)} KILOMETER`} size={20} color={P.mist} tracking={0.1} />
-        <Mono x={96} y={1806} text="KARENA ITU TIDAK ADA YANG BISA TURUN." size={20} color={P.orange} tracking={0.1} />
+        <Mono x={96} y={1700} text={`JIKA LEBAR ${nf(1, 0)} METER, PANJANGNYA ${nf(53, 0)} KILOMETER`} size={20} color={P.mist} tracking={0.1} />
+        <Mono x={96} y={1736} text="KARENA ITU TIDAK ADA YANG BISA TURUN." size={20} color={P.orange} tracking={0.1} />
       </g>
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={3} reveal={prog(t, 0, 0.6)} />
@@ -1183,7 +1183,7 @@ const Plate4: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
         <Mono x={700} y={1744} text="KERAK 35–40 KM" size={20} color={P.chalk} anchor="middle" tracking={0.16} />
         <Mono x={700} y={1776} text="BELUM TERTEMBUS" size={17} color={P.mistDim} anchor="middle" tracking={0.16} />
       </g>
-      <BigNumber value="35–40" unit="KILOMETER" note="TEBAL KERAK BENUA DI TITIK INI" reveal={prog(t, 1.2, 2.2)} size={165} y={2040} />
+      <BigNumber value="35–40" unit="KILOMETER" note="TEBAL KERAK BENUA DI TITIK INI" reveal={prog(t, 1.2, 2.2)} size={165} />
       <CrustStrip x={96} y={1560} w={560} reveal={prog(t, 2.2, 3.2)} />
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={4} reveal={prog(t, 0, 0.6)} />
@@ -1225,8 +1225,8 @@ const Plate6: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
       <HoleCollapse x={720} y={760} reveal={prog(t, 0.2, 3.2)} squeeze={easeInOutCubic(prog(t, 1.0, Math.min(dur - 1, 8)))} />
       <BigNumber value="1989" unit="" note="BOR BERHENTI — 12.262 M" reveal={prog(t, 1.6, 2.6)} size={200} />
       <g opacity={easeOutCubic(prog(t, 2.6, 3.8))}>
-        <Mono x={96} y={1676} text="BATUAN DI KEDALAMAN ITU BERPERILAKU SEPERTI PLASTIK." size={21} color={P.chalk} tracking={0.05} />
-        <Mono x={96} y={1712} text="DINDING LUBANG MENUTUP LEBIH CEPAT DARIPADA BOR MENGGALI." size={21} color={P.mist} tracking={0.05} />
+        <Mono x={96} y={1580} text="BATUAN DI KEDALAMAN ITU BERPERILAKU SEPERTI PLASTIK." size={21} color={P.chalk} tracking={0.05} />
+        <Mono x={96} y={1616} text="DINDING LUBANG MENUTUP LEBIH CEPAT DARIPADA BOR MENGGALI." size={21} color={P.mist} tracking={0.05} />
       </g>
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={6} reveal={prog(t, 0, 0.6)} />
@@ -1254,9 +1254,9 @@ const Plate7: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
       <Mono x={1150} y={1568} text="REKAMAN: TIDAK ADA" size={17} color={P.orange} anchor="middle" tracking={0.16} />
       <BigNumber value="1989" unit="" note="CERITA ITU DIMULAI, BUKAN DITEMUKAN" reveal={prog(t, 1.4, 2.4)} size={200} />
       <g opacity={easeOutCubic(prog(t, 3.2, 4.2))}>
-        <line x1={96} y1={1660} x2={1352} y2={1660} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
-        <Mono x={96} y={1704} text="TIDAK ADA REKAMAN. TIDAK ADA SUARA." size={24} color={P.orange} tracking={0.08} />
-        <Mono x={96} y={1744} text="YANG ADA: SATU ARTIKEL MAJALAH, LALU RIBUAN SALINAN." size={20} color={P.mist} tracking={0.05} />
+        <line x1={96} y1={1560} x2={1352} y2={1560} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
+        <Mono x={96} y={1604} text="TIDAK ADA REKAMAN. TIDAK ADA SUARA." size={24} color={P.orange} tracking={0.08} />
+        <Mono x={96} y={1644} text="YANG ADA: SATU ARTIKEL MAJALAH, LALU RIBUAN SALINAN." size={20} color={P.mist} tracking={0.05} />
       </g>
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={7} reveal={prog(t, 0, 0.6)} />
@@ -1276,9 +1276,9 @@ const Plate8: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
       <EarthCut cx={790} cy={1140} r={Math.max(40, r)} reveal={prog(t, 0.2, 1.6)} />
       <BigNumber value="6.371" unit="KILOMETER" note="JARAK KE PUSAT BUMI — BELUM PERNAH DILIHAT" reveal={prog(t, 1.8, 2.8)} size={185} />
       <g opacity={easeOutCubic(prog(t, 3.4, 4.6))}>
-        <line x1={96} y1={1690} x2={1352} y2={1690} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
-        <Mono x={96} y={1734} text="LUBANG TERDALAM MANUSIA: 0,19% DARI JALAN KE PUSAT." size={21} color={P.chalk} tracking={0.05} />
-        <Mono x={96} y={1770} text="PELAT LOGAMNYA MASIH ADA. TIDAK ADA YANG TURUN LAGI." size={21} color={P.mist} tracking={0.05} />
+        <line x1={96} y1={1620} x2={1352} y2={1620} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
+        <Mono x={96} y={1664} text="LUBANG TERDALAM MANUSIA: 0,19% DARI JALAN KE PUSAT." size={21} color={P.chalk} tracking={0.05} />
+        <Mono x={96} y={1700} text="PELAT LOGAMNYA MASIH ADA. TIDAK ADA YANG TURUN LAGI." size={21} color={P.mist} tracking={0.05} />
       </g>
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={8} reveal={prog(t, 0, 0.6)} />

@@ -30,6 +30,8 @@ def repo_name() -> str:
 
 def latest_tree(repo: str) -> tuple[str, str]:
     releases = json.loads(gh("api", f"repos/{repo}/releases?per_page=30"))
+    # created_at bisa sama untuk beberapa rilis; id selalu naik
+    releases.sort(key=lambda r: r.get("id", 0), reverse=True)
     for rel in releases:
         tag = rel.get("tag_name", "")
         if not tag.startswith("kola-"):
