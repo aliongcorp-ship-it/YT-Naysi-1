@@ -177,5 +177,14 @@ Penyesuaian dari rencana awal:
 - `render-kola.yml` memuat sendiri `public/audio/kola/master.mp3`; `render.yml`
   sekarang hanya untuk berkas film #1.
 
-Yang belum: QA bingkai pertama, penghalusan plat 03/05/07, dan kartu paket
-YouTube. Angka-angka di §7 sudah dipakai apa adanya di layar.
+Render pertama sudah jadi dan diperiksa: 1440×2560, 90 fps, 15.835 frame,
+175,944 s, audio −14,0 LUFS. Rilis `kola-<sha>` memuat master, 8 still per bab,
+dan paket YouTube.
+
+Yang sudah diperbaiki setelah QA: caption jadi HTML (kata tidak bertumpuk),
+penggaris punya skala per plat, plat 03 memakai manusia 1,7 m pada skala asli,
+plat 06 memakai empat penampang yang menyempit, tata letak bawah frame dirapikan.
+
+Yang belum: plat 04 dan 05 masih paling longgar isinya (kolom kerak + strip
+kerak, dan tiga temuan + gauge) — perlu satu objek pendukung lagi per plat,
+bukan menambah teks. Angka-angka di §7 sudah dipakai apa adanya di layar.

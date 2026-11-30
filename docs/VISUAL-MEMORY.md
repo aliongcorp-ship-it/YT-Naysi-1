@@ -62,7 +62,9 @@ membuka, memotong, naik, menyusut) — bukan partikel di sekitarnya.
 
 ```
 scenes/
-  script.tsx      200–300 baris   data: teks, cue waktu, palet, konstanta, tipe
+  core.ts         format, matematika, token identitas (dipakai semua film)
+  script.tsx      200–300 baris   data film aktif: teks, palet, plat, konstanta
+  matahari-script.tsx             data film #1 (arsip, tetap bisa dirender)
   <slug>.tsx      2000–3000 baris hero + panggung + anatomi (mis. gps.tsx)
   y1.tsx …        1 lapisan = 1 bab/lapisan visual, 150–800 baris
   timing.ts       cue kata (dihasilkan tools/build_timing.py, jangan diedit tangan)
@@ -80,6 +82,9 @@ Aturan:
 - Primitif bersama (`motion.tsx`, `texture.tsx`, `layout.tsx`) dipakai ulang,
   tapi **gaya visualnya ditentukan oleh palet & bentuk video**, bukan oleh
   primitifnya.
+- Kalau dua film hidup berdampingan, keduanya terdaftar sebagai komposisi di
+  `scenes/film.tsx` (`Naysi`, `Kola`) dan masing-masing punya workflow sendiri.
+  Berkas data film lama diberi akhiran `-script`, bukan ditimpa.
 
 Cek otomatis: `npm run structure` (lihat `tools/check_structure.mjs`).
 
@@ -90,7 +95,7 @@ Setiap video punya wajah sendiri. Jangan menduplikasi baris.
 | # | Video | Konsep visual | Palet | Tipografi | Bentuk khas | Gerak khas |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 8 Menit Setelah Matahari Mati (2:54) | plat cetak editorial, cahaya sebagai tinta | hitam pekat, krem, emas tua | display sans sempit + serif miring | panel berbingkai sudut, nomor plat, garis rambut | reveal klip per panel, gate weave |
-| 2 | *(topik baru)* | | | | | |
+| 2 | Lubang 12 Kilometer ke Bawah Tanah (2:55,9) | gambar teknik: potongan bumi, arsir 45°, garis ukur | grafit #0B0F13, baja #243139, kabut #9FB6C2, oranye keselamatan #E4572E, kapur #E6EDF0 | Oswald 700 untuk angka & judul, IBM Plex Mono untuk label, Plus Jakarta untuk caption; tanpa serif | irisan 45°, garis ukur berpanah, penggaris kedalaman di tepi kiri, satu angka besar per plat | kamera turun (hanya ke bawah); objek masuk lewat tirai potongan, bukan fade |
 
 Aturan registri:
 
@@ -131,3 +136,26 @@ Aturan registri:
 - Jangan menaruh aset besar di repo di luar `public/` yang sudah ada.
 - Satu video = satu topik = satu identitas. Menyalin folder video lama lalu
   mengganti teks adalah pelanggaran aturan #2.
+
+## 9. Catatan dari film #2 (Kola, 2026-11-30)
+
+Yang terbukti bekerja:
+
+- **Satu objek per plat** dengan skala jujur mengalahkan diagram: manusia
+  1,7 m di tepi celah 23 cm lebih cepat dipahami daripada balok ukur 1 m.
+- Caption **wajib HTML (flexbox)**, bukan `<text>` di SVG. Perkiraan lebar
+  huruf selalu salah dan kata akan bertumpuk.
+- Penggaris/label skala harus punya skala sendiri per plat: penggaris 0–12.262 m
+  di sebelah menara 60 m membuat menara terbaca 12 km.
+- Angka besar baseline 1880, pita caption 404 px dari bawah — tidak bertabrakan.
+
+Yang tidak boleh diulang:
+
+- `ffmpeg -ss` sebelum `-i` pada mp4 hasil concat: hasil still meleset antar
+  keyframe. Pakai `select='eq(n\,FRAME)'` dengan nomor frame.
+- Commit status API (`statuses/{sha}`) ditolak 403 di Actions untuk sebagian
+  workflow; jangan dipakai sebagai kanal kirim. Aset Release juga tidak
+  terjangkau sandbox (host lain). Kanal yang stabil: **git blob + satu tree**,
+  nomor tree ditulis di catatan rilis `kola-<sha>`.
+- Menulis klaim angka yang tidak ada di naskah (mis. "celah 17 cm di 11.600 m")
+  — ganti dengan label keadaan ("mulai menyempit", "bor terjepit").
