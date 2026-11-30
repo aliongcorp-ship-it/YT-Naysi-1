@@ -185,59 +185,22 @@ jobs:
             out/Paket YouTube - *.txt
           compression-level: 0
           retention-days: 30
-      - name: Register deliverables manifest
+      - name: Publish release with master, stills, and package
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
         run: |
-          python3 - << 'PYEOF'
-          import os, json, base64, glob, urllib.request
-
-          token = os.environ["GH_TOKEN"]
-          repo = os.environ["REPO"]
-          sha = os.environ["SHA"]
-          title = os.environ["TITLE"]
-
-          def api_post(path, payload):
-              req = urllib.request.Request(
-                  f"https://api.github.com/repos/{repo}/{path}",
-                  data=json.dumps(payload).encode("utf-8"),
-                  headers={
-                      "Authorization": f"Bearer {token}",
-                      "Accept": "application/vnd.github+json",
-                      "Content-Type": "application/json",
-                      "X-GitHub-Api-Version": "2022-11-28",
-                  },
-                  method="POST",
-              )
-              with urllib.request.urlopen(req, timeout=180) as resp:
-                  return json.loads(resp.read().decode("utf-8"))
-
-          def upload(path_on_repo, raw):
-              res = api_post("git/blobs", {"content": base64.b64encode(raw).decode("ascii"), "encoding": "base64"})
-              return {"path": path_on_repo, "mode": "100644", "type": "blob", "sha": res["sha"]}
-
-          items = []
-          video = f"{title} - Naysi - 1440x2560 90fps.mp4"
-          chunk = 18 * 1024 * 1024
-          idx = 0
-          with open(video, "rb") as vf:
-              while True:
-                  buf = vf.read(chunk)
-                  if not buf:
-                      break
-                  items.append(upload(f"kola_video_part_{idx:02d}.bin", buf))
-                  idx += 1
-          for f in sorted(glob.glob("out/qa/*.jpg")) + sorted(glob.glob("out/qa/*.txt")):
-              with open(f, "rb") as fh:
-                  items.append(upload("kola_" + os.path.basename(f), fh.read()))
-
-          tree = api_post("git/trees", {"tree": items})
-          api_post(f"statuses/{sha}", {
-              "state": "success",
-              "context": "naysi/deliverables-kola",
-              "description": f"tree:{tree['sha']}",
-          })
-          print("Registered deliverables tree:", tree["sha"], "items:", len(items))
-          PYEOF
+          set -euo pipefail
+          TAG="kola-$(git rev-parse --short HEAD)"
+          TITLE_SAFE="$TITLE"
+          # rilis = kanal kirim yang bisa diunduh ulang; blob API tidak dipakai lagi
+          gh release delete "$TAG" --yes 2>/dev/null || true
+          gh release create "$TAG" \
+            --title "$TITLE_SAFE" \
+            --notes "Render Kola SG-3 · commit ${{ github.sha }} · 1440x2560 · 90 fps · 2:55,9" \
+            "$TITLE_SAFE - Naysi - 1440x2560 90fps.mp4" \
+            out/qa/probe.txt \
+            out/qa/paket.txt \
+            "out/Paket YouTube - $TITLE_SAFE.txt" \
+            out/qa/qa_sheet_1.jpg \
+            out/qa/hi_ch*.jpg
+          gh release view "$TAG" --json assets -q '.assets[] | "\(.name) \(.size)"'
