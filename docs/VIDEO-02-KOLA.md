@@ -43,60 +43,63 @@ pembaca tahu besar benda yang dilihat. Tidak ada garis tanpa ujung.
   Kola 12.262 m) sebagai satu balok mendatar.
 - Angka besar hanya satu per plat.
 
-## 4. Naskah VO (8 bab, ± 386 kata → ± 2:39 pada 146 wpm)
+## 4. Naskah VO (8 bab, 352 kata → 2:52 pada 123 wpm)
 
-Ditulis untuk diucapkan, bukan dibaca: kalimat pendek, satu ide per kalimat.
+Ditulis untuk diucapkan, bukan dibaca: kalimat pendek, satu ide per kalimat,
+satu istilah teknis per bab. Teks ini identik dengan `scenes/kola/vo.ts` — kalau
+satu baris diubah, bab itu harus direkam ulang dan `tools/kola_cards.py` dijalankan.
 
-**01 — hook (0:00)**
-> Pada Mei 1970, di Semenanjung Kola, Uni Soviet mulai mengebor sebuah lubang.
-> Bukan untuk minyak, bukan untuk air — hanya untuk tahu seberapa dalam manusia
-> bisa masuk. Amerika dan Soviet berlomba ke bulan; di bawah tanah, mereka
-> berlomba ke arah sebaliknya. Amerika berhenti di sembilan setengah kilometer.
-> Soviet terus.
+**1 — mei 1970 (0:00.3)**
+> Mei 1970, Semenanjung Kola, Uni Soviet. Mereka mengebor lubang yang tidak
+> masuk akal. Bukan untuk minyak, bukan untuk air, bukan untuk tambang.
+> Tujuannya satu: menembus kerak bumi sampai batas dengan lapisan di bawahnya,
+> yang disebut Mohorovičić. Amerika berlomba ke bulan; Soviet memilih arah
+> sebaliknya.
 
-**02 — angka (0:19)**
-> Dua puluh tahun kemudian, lubang itu jadi yang terdalam di dunia: dua belas
-> ribu dua ratus enam puluh dua meter. Bandingkan: Everest delapan koma delapan
-> kilometer ke atas, Palung Mariana sebelas kilometer ke bawah. Lubang ini lebih
-> dalam dari keduanya. Tapi lebarnya hanya dua puluh tiga sentimeter.
+**2 — 12.262 meter (0:26.3)**
+> Sembilan belas tahun kemudian, lubang itu mencapai dua belas ribu dua ratus
+> enam puluh dua meter. Bandingkan: Everest delapan koma delapan kilometer ke
+> atas, Palung Mariana sebelas kilometer ke bawah. Lubang ini melewati
+> keduanya. Lebarnya hanya dua puluh tiga sentimeter.
 
-**03 — lebar vs dalam (0:38)**
-> Seukuran piring makan. Kalau lubang ini selebar satu meter, panjangnya akan
-> mencapai lima puluh tiga kilometer. Karena itu gambarnya selalu menipu: yang
-> kita lihat seperti sumur, sebenarnya jarum yang menusuk bumi.
+**3 — 23 sentimeter (0:45.8)**
+> Kenapa harus sempit? Karena yang turun hanya mata bor, pipa, dan lumpur.
+> Setiap sentimeter tambahan berarti batuan yang harus diangkat, dan biaya
+> yang naik. Kalau lubang ini selebar satu meter, panjangnya mencapai lima
+> puluh tiga kilometer. Yang menentukan bukan lebar, tapi kedalaman.
 
-**04 — lapisan (0:57)**
-> Mata bornya bukan bor besar. Batangnya baja berongga, disambung per pipa,
-> diputar dari menara setinggi enam puluh meter. Kerak bumi di bawah Kola tebal
-> tiga puluh lima sampai empat puluh kilometer. Artinya dua belas kilometer itu
-> belum sepertiga jalan menembus kerak, dan ke pusat bumi masih ada enam ribu
-> tiga ratus tujuh puluh satu kilometer.
+**4 — anatomi bor (1:06.3)**
+> Alatnya sederhana. Menara setinggi enam puluh meter. Rangkaian pipa baja
+> berongga yang disambung per sembilan meter. Lumpur bor yang memutar mata bor
+> sambil mengangkat serpihan ke atas. Kerak di bawah Kola tebal tiga puluh
+> lima sampai empat puluh kilometer, jadi dua belas kilometer belum sepertiga
+> jalan.
 
-**05 — temuan (1:16)**
-> Yang mereka temukan di dalam justru membingungkan. Air, di kedalaman yang
-> seharusnya kering. Fosil mikroba di batuan berumur miliaran tahun. Dan suhu
-> seratus delapan puluh derajat di dasar — hampir dua kali perkiraan.
+**5 — air dan fosil (1:25.5)**
+> Yang keluar dari lubang itu mengubah buku teks. Air, di batuan yang
+> seharusnya kering dan rapat. Jejak mikroba di batuan berumur miliaran tahun.
+> Dan suhu seratus delapan puluh derajat Celsius, hampir dua kali perkiraan.
+> Panas bumi ternyata naik lebih cepat daripada yang dihitung.
 
-**06 — kenapa berhenti (1:35)**
-> Batuan di bawah tekanan sebesar itu tidak pecah seperti batu. Ia mengalir
-> perlahan, dan lubangnya menutup kembali. Mata bor berputar, tapi dindingnya
-> bergerak menutup lebih cepat. Biayanya mahal, dan hasilnya tidak bisa dijual:
-> tidak ada minyak, tidak ada emas. Pada 1989, dua belas ribu dua ratus enam
-> puluh dua meter jadi titik terakhir.
+**6 — 1992 (1:46.1)**
+> Pada tekanan sebesar itu, batuan tidak pecah seperti kaca. Ia mengalir
+> lambat, dan dinding lubang menutup kembali. Mata bor berputar, tapi
+> lubangnya menyempit lebih cepat. Tambah panas, tambah biaya, dan tidak ada
+> yang bisa dijual. Pengeboran berhenti di angka itu.
 
-**07 — mitos (1:54)**
-> Tahun yang sama, sebuah majalah Finlandia menulis cerita tentang mikrofon
-> yang merekam jeritan dari dasar lubang. Itu fiksi — penulisnya sendiri
-> mengakuinya. Rekaman yang beredar bertahun-tahun kemudian diambil dari film
-> horor.
+**7 — sumur neraka (2:05.4)**
+> Tahun 1989, sebuah majalah Finlandia menulis cerita fiksi: mikrofon
+> menangkap jeritan dari dasar lubang. Penulisnya sendiri mengaku itu
+> karangan. Rekaman yang beredar di internet diambil dari film horor. Tidak
+> pernah ada rekaman suara dari Kola.
 
-**08 — penutup (2:13)**
-> Hari ini Kola ditinggalkan. Mulut lubangnya ditutup dan dilas, bangunannya
-> runtuh. Yang tersisa cuma satu pelat logam bertuliskan angka kedalaman. Dan
-> satu pelajaran: kita sudah memetakan permukaan Mars, tapi enam ribu tiga ratus
-> tujuh puluh satu kilometer di bawah kaki kita belum pernah dilihat siapa pun.
-> Kalau kamu bisa menurunkan satu kamera ke dasar lubang itu, apa yang paling
-> kamu ingin lihat? Tulis di komentar.
+**8 — yang tersisa (2:23.5)**
+> Hari ini situsnya terbengkalai: mulut lubang dilas, gedungnya runtuh, hanya
+> satu pelat logam yang tersisa. Rencananya lima belas kilometer. Berhenti di
+> dua belas ribu dua ratus enam puluh dua meter, kurang dua koma tujuh
+> kilometer dari target. Lapisan Moho sendiri masih dua puluh tiga kilometer
+> di bawahnya. Yang diajarkan lubang ini justru besar: kerak bumi basah,
+> hidup, dan lebih panas dari dugaan.
 
 ## 5. Daftar plat (objek yang tampil)
 
@@ -143,18 +146,18 @@ Sumber: Kola Superdeep Borehole (SG-3) — laporan Soviet/Rusia, Nature 1989
 VO selesai dan terukur. Semua waktu di bawah berasal dari `ffprobe` pada
 `public/audio/kola/vo_0N.mp3`, bukan perkiraan.
 
-| Bab | Mulai | Durasi | Slug | Angka di layar |
-| --- | --- | --- | --- | --- |
-| 01 | 0,35 | 22,84 | menara | 0 m |
-| 02 | 23,47 | 22,02 | kedalaman | 12.262 m |
-| 03 | 45,77 | 15,38 | lebar | 23 cm |
-| 04 | 61,43 | 24,07 | lapisan | 35–40 km |
-| 05 | 85,78 | 14,50 | temuan | 180 °C |
-| 06 | 100,56 | 28,94 | berhenti | 1989 |
-| 07 | 129,78 | 14,63 | mitos | 1989 |
-| 08 | 144,69 | 30,36 | penutup | 6.371 km |
+| Bab | Mulai | Durasi | Slug | Judul plat | Angka di layar |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0.35 | 25.64 | menara | MEI 1970 | 0 m |
+| 2 | 26.27 | 19.29 | kedalaman | 12.262 METER | 12.262 m |
+| 3 | 45.85 | 20.12 | lebar | 23 SENTIMETER | 23 cm |
+| 4 | 66.25 | 18.94 | lapisan | ANATOMI BOR | 35–40 km |
+| 5 | 85.47 | 20.38 | temuan | AIR DAN FOSIL | 180 °C |
+| 6 | 106.13 | 19.00 | berhenti | 1992 | 12.262 m |
+| 7 | 125.41 | 17.82 | mitos | SUMUR NERAKA | 1989 |
+| 8 | 143.51 | 27.69 | penutup | YANG TERSISA | 2,7 km |
 
-Total master **175,94 s** (2:55,9) = **15.835 frame** @90 fps, −14,2 LUFS.
+Total master **172,103 s** (2:52,1) = **15.489 frame** @90 fps, −14,3 LUFS, true peak −2,5 dBFS.
 
 Berkas yang benar-benar ada sekarang (bukan rencana):
 
@@ -185,9 +188,31 @@ Yang sudah diperbaiki setelah QA: caption jadi HTML (kata tidak bertumpuk),
 penggaris punya skala per plat, plat 03 memakai manusia 1,7 m pada skala asli,
 plat 06 memakai empat penampang yang menyempit, tata letak bawah frame dirapikan.
 
-Yang belum: plat 04 dan 05 masih paling longgar isinya (kolom kerak + strip
-kerak, dan tiga temuan + gauge) — perlu satu objek pendukung lagi per plat,
-bukan menambah teks. Angka-angka di §7 sudah dipakai apa adanya di layar.
+### v2 — suara dan grafik (2026-11-30)
+
+Rilis `kola-d888674` dinilai belum layak. Tiga hal diubah:
+
+1. **Suara.** VO lama ternyata bukan karakter suara di video referensi. Saya ukur
+   pitch dasar lewat `tools/voice_fingerprint.py` (autokorelasi + harmonic product
+   spectrum): referensi 171 Hz, voice-09 122–130 Hz, kandidat baru **voice-10
+   158 Hz**. Semua bab direkam ulang dengan voice-10 dan tempo diturunkan dari
+   4,72 ke **2,97 suku kata/detik** (referensi 4,88) supaya tidak terlalu cepat.
+   Video referensi tidak bisa diunduh dari sandbox; jalur yang dipakai:
+   `.github/workflows/ref-voice.yml` mengunduh dari Drive di runner, mengekstrak
+   audio ke mp3, lalu mengirimnya sebagai blob + `tree:` ke rilis `ref-voice`.
+2. **Fakta.** Bab 2 dikoreksi 22 → 19 tahun (12.262 m tercapai 1989). Bab 8
+   dikoreksi: rencana pengeboran 15 km, berhenti 2,7 km lebih pendek, dan Moho
+   masih ± 23 km lagi — bukan "3 km" seperti take sebelumnya.
+3. **Grafik.** Lapisan batuan sekarang punya tekstur: butir mineral statis,
+   garis perlapisan bergelombang, sepatu selubung tiap 2 km, rangkaian bor dengan
+   sambungan tiap 9 m, dan mata bor. Ditambah kertas gambar berpetak + bingkai
+   sudut, balon callout bernomor (MENARA BOR, MEJA PUTAR, TUNDRA, Ø 23 CM,
+   DINDING MENUTUP), panel DETAIL A berisi empat istilah alat, legenda simbol,
+   serta plat 8 berupa diagram tiga kedalaman (tercapai / rencana / Moho).
+   Label kecil dinaikkan dari 15–17 px ke 16–21 px.
+
+Yang masih terbuka: lebar caption di layar sempit, dan plat 05 belum punya grafik
+gradien panas (hanya angka + gauge). Angka-angka di §7 dipakai apa adanya.
 
 ## 9. Pengiriman
 

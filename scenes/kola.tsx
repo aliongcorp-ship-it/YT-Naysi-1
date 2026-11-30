@@ -429,7 +429,7 @@ const Legend: React.FC<{
         return (
           <g key={it.label}>
             {it.kind === 'solid' ? (
-              <line x1={x + 18} y1={cy} x2={x + 66} y2={cy} stroke={P.orange} strokeWidth={5} />
+              <line x1={x + 18} y1={cy} x2={x + 66} y2={cy} stroke={P.chalk} strokeWidth={5} />
             ) : null}
             {it.kind === 'dash' ? (
               <line x1={x + 18} y1={cy} x2={x + 66} y2={cy} stroke={P.mist} strokeWidth={2} strokeDasharray="7 6" />
@@ -501,14 +501,13 @@ const PlanBar: React.FC<{ x: number; y: number; w: number; reveal?: number; grow
   const kmX = (km: number): number => x + labelW + (km / maxKm) * trackW;
   const rows: React.ReactNode[] = [];
   PLAN_ROWS.forEach((r, k) => {
-    const ry = y + k * 168;
+    const ry = y + k * 196;
     const p = easeOutCubic(clamp01(grow - k * 0.12));
     const len = (kmX(r.to) - kmX(0)) * p;
-    const h = 54;
+    const h = 64;
     rows.push(
       <g key={r.name}>
         <Mono x={x} y={ry + 34} text={r.name} size={21} color={r.tone === 'orange' ? P.orange : P.chalk} tracking={0.16} />
-        <rect x={kmX(0)} y={ry} width={trackW} height={h} fill={P.coal} opacity={0.55} />
         {r.tone === 'orange' ? (
           <rect x={kmX(0)} y={ry} width={Math.max(0, len)} height={h} fill={P.orange} opacity={0.92} />
         ) : null}
@@ -528,22 +527,22 @@ const PlanBar: React.FC<{ x: number; y: number; w: number; reveal?: number; grow
   });
   return (
     <g opacity={reveal}>
-      <line x1={x} y1={y - 26} x2={x} y2={y + 3 * 168 - 90} stroke={P.mistDim} strokeWidth={1.4} opacity={0.5} />
+      <line x1={x} y1={y - 26} x2={x} y2={y + 3 * 196 - 96} stroke={P.mistDim} strokeWidth={1.4} opacity={0.5} />
       {rows}
       {/* selisih 2,7 km antara tercapai dan rencana */}
       <g opacity={easeOutCubic(clamp01(grow - 0.6))}>
-        <line x1={kmX(12.262)} y1={y - 10} x2={kmX(12.262)} y2={y + 3 * 168 - 96} stroke={P.orangeDeep} strokeWidth={1.4} strokeDasharray="5 7" />
-        <line x1={kmX(15)} y1={y - 10} x2={kmX(15)} y2={y + 3 * 168 - 96} stroke={P.mistDim} strokeWidth={1.4} strokeDasharray="5 7" />
-        <Mono x={kmX(15) + 12} y={y + 150} text="SELISIH 2,7 KM" size={18} color={P.amber} tracking={0.12} />
+        <line x1={kmX(12.262)} y1={y - 10} x2={kmX(12.262)} y2={y + 3 * 196 - 102} stroke={P.orangeDeep} strokeWidth={1.4} strokeDasharray="5 7" />
+        <line x1={kmX(15)} y1={y - 10} x2={kmX(15)} y2={y + 3 * 196 - 102} stroke={P.mistDim} strokeWidth={1.4} strokeDasharray="5 7" />
+        <Mono x={kmX(15) + 14} y={y + 176} text="SELISIH 2,7 KM" size={19} color={P.amber} tracking={0.12} />
       </g>
       {/* skala dasar */}
       {[0, 10, 20, 30, 40].map((km) => (
         <g key={`ax${km}`}>
-          <line x1={kmX(km)} y1={y + 3 * 168 - 84} x2={kmX(km)} y2={y + 3 * 168 - 74} stroke={P.mistDim} strokeWidth={1.2} />
-          <Mono x={kmX(km)} y={y + 3 * 168 - 52} text={km === 0 ? '0' : `${km} KM`} size={16} color={P.mistDim} anchor="middle" tracking={0.1} />
+          <line x1={kmX(km)} y1={y + 3 * 196 - 90} x2={kmX(km)} y2={y + 3 * 196 - 80} stroke={P.mistDim} strokeWidth={1.2} />
+          <Mono x={kmX(km)} y={y + 3 * 196 - 54} text={km === 0 ? '0' : `${km} KM`} size={18} color={P.mistDim} anchor="middle" tracking={0.1} />
         </g>
       ))}
-      <line x1={kmX(0)} y1={y + 3 * 168 - 84} x2={kmX(maxKm)} y2={y + 3 * 168 - 84} stroke={P.mistDim} strokeWidth={1.2} opacity={0.7} />
+      <line x1={kmX(0)} y1={y + 3 * 196 - 90} x2={kmX(maxKm)} y2={y + 3 * 196 - 90} stroke={P.mistDim} strokeWidth={1.2} opacity={0.7} />
     </g>
   );
 };
@@ -570,7 +569,7 @@ const Ruler: React.FC<{
       <line key={`t${d}`} x1={x} y1={y} x2={x + (major ? 26 : 13)} y2={y} stroke={P.mistDim} strokeWidth={major ? 1.6 : 1} opacity={0.75} />,
     );
     if (major) {
-      ticks.push(<Mono key={`l${d}`} x={x + 34} y={y + 6} text={nf(d, 0)} size={16} color={P.mistDim} tracking={0.08} />);
+      ticks.push(<Mono key={`l${d}`} x={x + 34} y={y + 6} text={nf(d, 0)} size={18} color={P.mistDim} tracking={0.08} />);
     }
   }
   const yNow = top + (Math.min(depth, max) / max) * (bottom - top);
@@ -760,7 +759,7 @@ const GroundCut: React.FC<{ x: number; y: number; w?: number; depth?: number; re
       </g>
       <DrillString cx={x + w / 2} top={y + 8} bottom={y + depth * p - 6} reveal={Math.min(1, p * 1.15)} joints={7} bit={1} />
       <Mono x={x} y={y + depth * p + 32} text="POTONGAN TANAH · SKALA DIPERBESAR" size={20} color={P.mistDim} tracking={0.14} />
-      <Mono x={x + w / 2 + 40} y={y + depth * p - 10} text="Ø 23 CM" size={21} color={P.orange} tracking={0.14} />
+      <Mono x={x + w / 2 + 46} y={y + 176} text="Ø 23 CM" size={21} color={P.orange} tracking={0.14} />
     </g>
   );
 };
@@ -1412,9 +1411,9 @@ const CrustStrip: React.FC<{ x: number; y: number; w: number; reveal?: number }>
     <g opacity={p}>
       <rect x={x} y={y} width={w} height={16} fill="rgba(159,182,194,0.1)" stroke={P.mistDim} strokeWidth={1} />
       <rect x={x} y={y} width={w * frac} height={16} fill={P.orange} opacity={0.85} />
-      <Mono x={x} y={y - 12} text="KEDALAMAN SG-3" size={16} color={P.orange} tracking={0.14} />
-      <Mono x={x + w} y={y - 12} text="KERAK 35 KM" size={16} color={P.mist} anchor="end" tracking={0.14} />
-      <Mono x={x} y={y + 46} text="BARU 35% JALAN MENEMBUS KERAK" size={16} color={P.mistDim} tracking={0.12} />
+      <Mono x={x} y={y - 14} text="KEDALAMAN SG-3" size={18} color={P.orange} tracking={0.14} />
+      <Mono x={x + w} y={y - 14} text="KERAK 35 KM" size={18} color={P.mist} anchor="end" tracking={0.14} />
+      <Mono x={x} y={y + 48} text="35% JALAN MENEMBUS KERAK" size={18} color={P.mistDim} tracking={0.10} />
     </g>
   );
 };
@@ -1487,10 +1486,9 @@ const Plate1: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t }) =
         <Mono x={1146} y={1258} text={`${KOLA_FACTS.towerM} M`} size={22} color={P.mist} tracking={0.12} />
       </g>
       <Callout n={1} ax={594} ay={980} bx={470} by={940} side="l" label="MENARA BOR" sub="rangka baja, dibaut" reveal={prog(t, 2.0, 2.9)} />
-      <Callout n={2} ax={1046} ay={1620} bx={1096} by={1690} label="MEJA PUTAR" sub="memutar pipa" reveal={prog(t, 2.9, 3.8)} />
+      <Callout n={2} ax={762} ay={1616} bx={840} by={1930} label="MEJA PUTAR" sub="memutar rangkaian pipa" reveal={prog(t, 2.9, 3.8)} />
       <Callout n={3} ax={1206} ay={1566} bx={1230} by={1486} label="TUNDRA" sub="Perisai Baltik" reveal={prog(t, 3.3, 4.2)} />
       <BigNumber value="0" unit="METER" note="TITIK NOL · SEMENANJUNG KOLA · 69°23′ LU" reveal={prog(t, 2.2, 3.4)} size={230} />
-      <Ruler top={600} bottom={1500} depth={0} max={KOLA_FACTS.towerM} step={10} opacity={easeOutCubic(prog(t, 1.2, 2.4))} />
       <TopBar sec={sec} depth={0} />
       <PlateHead i={1} reveal={prog(t, 0, 0.6)} />
       <Mono x={96} y={2464} text="SUMBER: KOLA SUPERDEEP SG-3 · 69°23′ LU, 30°36′ BT" size={20} color={P.mistDim} tracking={0.12} />
@@ -1512,31 +1510,31 @@ const Plate2: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
   return (
     <g>
       <Ruler top={600} bottom={1740} depth={depth} />
-      <CrustColumn x={560} top={600} bottom={1740} depth={depth} labels={false} reveal={prog(t, 0, 0.8)} />
+      <CrustColumn x={600} top={600} bottom={1740} depth={depth} labels={false} reveal={prog(t, 0, 0.8)} />
       {/* batas lapisan: label di dalam potongan, dengan alas gelap */}
       <g opacity={easeOutCubic(prog(t, 1.0, 2.2))}>
         {marks.map(([d, label]) => {
           const y0 = depthY(d, 600, 1740);
           return (
             <g key={d}>
-              <line x1={470} y1={y0} x2={556} y2={y0} stroke={P.chalk} strokeWidth={1.4} opacity={0.7} />
-              <rect x={266} y={y0 - 26} width={204} height={24} fill="rgba(6,10,14,0.82)" />
-              <Mono x={462} y={y0 - 7} text={label} size={18} color={P.chalkDim} anchor="end" tracking={0.1} />
+              <line x1={510} y1={y0} x2={596} y2={y0} stroke={P.chalk} strokeWidth={1.4} opacity={0.7} />
+              <rect x={300} y={y0 - 27} width={206} height={25} fill="rgba(6,10,14,0.82)" />
+              <Mono x={498} y={y0 - 7} text={label} size={18} color={P.chalkDim} anchor="end" tracking={0.1} />
             </g>
           );
         })}
       </g>
       {/* lubang belum selesai: panah ke Moho */}
       <g opacity={easeOutCubic(prog(t, 3.0, 4.2))}>
-        <line x1={560} y1={1748} x2={560} y2={1838} stroke={P.orange} strokeWidth={2} strokeDasharray="8 8" />
-        <path d="M 548 1826 L 560 1848 L 572 1826 Z" fill={P.orange} />
-        <Mono x={586} y={1800} text={`MOHO ± ${KOLA_FACTS.crustKm[0]}–${KOLA_FACTS.crustKm[1]} KM`} size={21} color={P.orange} tracking={0.12} />
+        <line x1={600} y1={1748} x2={600} y2={1838} stroke={P.orange} strokeWidth={2} strokeDasharray="8 8" />
+        <path d="M 588 1826 L 600 1848 L 612 1826 Z" fill={P.orange} />
+        <Mono x={628} y={1802} text={`MOHO ± ${KOLA_FACTS.crustKm[0]}–${KOLA_FACTS.crustKm[1]} KM`} size={22} color={P.orange} tracking={0.12} />
       </g>
-      <ScaleBars x={880} y={900} w={430} reveal={prog(t, dur * 0.34, dur * 0.8)} highlight={3} />
+      <ScaleBars x={972} y={900} w={380} reveal={prog(t, dur * 0.34, dur * 0.8)} highlight={3} />
       <Legend
-        x={1040}
-        y={1520}
-        w={316}
+        x={1016}
+        y={1500}
+        w={336}
         reveal={prog(t, 4.0, 5.0)}
         items={[
           { label: 'BATUAN', kind: 'hatch' },
@@ -1570,30 +1568,19 @@ const Plate3: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t }) =
       <HumanScale x={900} y={1400} h={840} reveal={prog(t, 1.2, 2.4)} />
       <Callout
         n={1}
-        ax={600}
-        ay={1490}
-        bx={430}
-        by={1450}
-        side="l"
-        label="Ø 23 CM"
-        sub="mata bor 8,5 inci"
-        reveal={prog(t, 1.6, 2.4)}
-      />
-      <Callout
-        n={2}
-        ax={952}
-        ay={1130}
-        bx={1004}
-        by={1090}
-        label="TINGGI 1,8 M"
+        ax={946}
+        ay={1128}
+        bx={1000}
+        by={1088}
+        label="TINGGI 1,7 M"
         sub="skala manusia"
         reveal={prog(t, 2.2, 3.0)}
       />
       <BigNumber value="23" unit="SENTIMETER" note="DIAMETER LUBANG — SELEBAR PIRING MAKAN" reveal={prog(t, 1.0, 2.0)} size={230} />
       <g opacity={easeOutCubic(prog(t, 2.4, 3.6))}>
-        <Mono x={96} y={1690} text="SELEBAR SATU METER: BATUAN YANG DIANGKAT JADI 53 KM" size={21} color={P.mist} tracking={0.06} />
-        <Mono x={96} y={1728} text={`RASIO LEBAR : KEDALAMAN = 1 : ${nf(ratio, 0)}`} size={21} color={P.chalk} tracking={0.06} />
-        <Mono x={96} y={1766} text="YANG DITENTUKAN BUKAN LEBAR, TAPI KEDALAMAN." size={21} color={P.orange} tracking={0.06} />
+        <Mono x={96} y={868} text="SELEBAR SATU METER: BATUAN YANG DIANGKAT JADI 53 KM" size={21} color={P.mist} tracking={0.06} />
+        <Mono x={96} y={906} text={`RASIO LEBAR : KEDALAMAN = 1 : ${nf(ratio, 0)}`} size={21} color={P.chalk} tracking={0.06} />
+        <Mono x={96} y={944} text="YANG DITENTUKAN BUKAN LEBAR, TAPI KEDALAMAN." size={21} color={P.orange} tracking={0.06} />
       </g>
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={3} reveal={prog(t, 0, 0.6)} />
@@ -1642,7 +1629,7 @@ const Plate4: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
         <Mono x={720} y={1778} text="BELUM TERTEMBUS" size={18} color={P.mistDim} anchor="middle" tracking={0.16} />
       </g>
       <BigNumber value="35–40" unit="KILOMETER" note="TEBAL KERAK BENUA DI TITIK INI" reveal={prog(t, 1.2, 2.2)} size={165} />
-      <CrustStrip x={96} y={1560} w={520} reveal={prog(t, 2.2, 3.2)} />
+      <CrustStrip x={96} y={1258} w={296} reveal={prog(t, 2.2, 3.2)} />
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={4} reveal={prog(t, 0, 0.6)} />
       <Mono x={96} y={2464} text="RASIO KEDALAMAN : KERAK = 12.262 : 35.000 = 0,35" size={20} color={P.mistDim} tracking={0.12} />
@@ -1662,10 +1649,10 @@ const Plate5: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t }) =
       <FindingsRow y={1020} reveal={prog(t, 0.2, 3.2)} />
       <BigNumber value="180" unit="DERAJAT CELSIUS" note="HAMPIR DUA KALI PERKIRAAN" reveal={prog(t, 2.4, 3.6)} size={220} />
       <g opacity={easeOutCubic(prog(t, 3.4, 4.6))}>
-        <line x1={96} y1={1560} x2={1352} y2={1560} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
-        <Mono x={96} y={1604} text="AIR YANG SEHARUSNYA MENGUAP, TETAP CAIR." size={22} color={P.chalk} tracking={0.06} />
-        <Mono x={96} y={1642} text="TEKANAN MENAHANNYA DI BAWAH TANAH." size={22} color={P.mist} tracking={0.06} />
-        <Mono x={96} y={1680} text="PANAS NAIK ±15 °C PER KM, BUKAN 8 °C." size={22} color={P.amber} tracking={0.06} />
+        <line x1={96} y1={1440} x2={1352} y2={1440} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
+        <Mono x={96} y={1486} text="AIR YANG SEHARUSNYA MENGUAP, TETAP CAIR." size={22} color={P.chalk} tracking={0.06} />
+        <Mono x={96} y={1524} text="TEKANAN MENAHANNYA DI BAWAH TANAH." size={22} color={P.mist} tracking={0.06} />
+        <Mono x={96} y={1562} text="PANAS NAIK ±15 °C PER KM, BUKAN 8 °C." size={22} color={P.amber} tracking={0.06} />
       </g>
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={5} reveal={prog(t, 0, 0.6)} />
@@ -1683,12 +1670,12 @@ const Plate6: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
     <g>
       <HoleCollapse x={720} y={760} reveal={prog(t, 0.2, 3.2)} squeeze={easeInOutCubic(prog(t, 1.0, Math.min(dur - 1, 8)))} />
       <Callout n={1} ax={806} ay={900} bx={880} by={860} label="DINDING MENUTUP" sub="batuan mengalir" reveal={prog(t, 2.2, 3.0)} />
-      <Callout n={2} ax={720} ay={1180} bx={560} by={1140} side="l" label="MATA BOR" sub="tetap berputar" reveal={prog(t, 2.8, 3.6)} />
+      <Callout n={2} ax={720} ay={1180} bx={566} by={1078} side="l" label="MATA BOR" sub="tetap berputar" reveal={prog(t, 2.8, 3.6)} />
       <BigNumber value="1992" unit="" note="BOR BERHENTI — 12.262 M" reveal={prog(t, 1.6, 2.6)} size={200} />
       <g opacity={easeOutCubic(prog(t, 2.8, 4.0))}>
-        <Mono x={96} y={1600} text="PADA TEKANAN ITU BATUAN TIDAK PECAH." size={22} color={P.chalk} tracking={0.05} />
-        <Mono x={96} y={1638} text="IA MENGALIR, LALU MENUTUP LUBANGNYA SENDIRI." size={22} color={P.mist} tracking={0.05} />
-        <Mono x={96} y={1676} text="TAMBAH PANAS, TAMBAH BIAYA, TIDAK ADA YANG DIJUAL." size={21} color={P.orange} tracking={0.05} />
+        <Mono x={96} y={1470} text="PADA TEKANAN ITU BATUAN TIDAK PECAH." size={22} color={P.chalk} tracking={0.05} />
+        <Mono x={96} y={1508} text="IA MENGALIR, LALU MENUTUP LUBANGNYA SENDIRI." size={22} color={P.mist} tracking={0.05} />
+        <Mono x={96} y={1546} text="TAMBAH PANAS, TAMBAH BIAYA, TIDAK ADA YANG DIJUAL." size={21} color={P.orange} tracking={0.05} />
       </g>
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={6} reveal={prog(t, 0, 0.6)} />
@@ -1716,9 +1703,9 @@ const Plate7: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
       <Mono x={1150} y={1568} text="REKAMAN: TIDAK ADA" size={19} color={P.orange} anchor="middle" tracking={0.16} />
       <BigNumber value="1989" unit="" note="CERITA ITU DIMULAI, BUKAN DITEMUKAN" reveal={prog(t, 1.4, 2.4)} size={200} />
       <g opacity={easeOutCubic(prog(t, 3.2, 4.2))}>
-        <line x1={96} y1={1600} x2={1352} y2={1600} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
-        <Mono x={96} y={1644} text="TIDAK ADA REKAMAN. TIDAK ADA SUARA." size={24} color={P.orange} tracking={0.08} />
-        <Mono x={96} y={1684} text="YANG ADA: SATU ARTIKEL FIKSI 1989, LALU RIBUAN SALINAN." size={20} color={P.mist} tracking={0.04} />
+        <line x1={96} y1={1510} x2={1352} y2={1510} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
+        <Mono x={96} y={1556} text="TIDAK ADA REKAMAN. TIDAK ADA SUARA." size={24} color={P.orange} tracking={0.08} />
+        <Mono x={96} y={1596} text="YANG ADA: SATU ARTIKEL FIKSI 1989, LALU RIBUAN SALINAN." size={20} color={P.mist} tracking={0.04} />
       </g>
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={7} reveal={prog(t, 0, 0.6)} />
@@ -1736,12 +1723,12 @@ const Plate8: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
     <g>
       <Mono x={96} y={716} text="TIGA KEDALAMAN · SATU SUMBU" size={19} color={P.mistDim} tracking={0.22} />
       <PlanBar x={96} y={760} w={1248} reveal={prog(t, 0.2, 1.0)} grow={prog(t, 0.6, 3.6)} />
-      <BigNumber value="2,7" unit="KILOMETER" note="KURANG DARI RENCANA 15 KM" reveal={prog(t, 2.6, 3.6)} size={200} />
+      <BigNumber value="2,7" unit="KILOMETER" note="KURANG DARI RENCANA 15 KM" reveal={prog(t, 2.6, 3.6)} size={200} y={1560} />
       <g opacity={easeOutCubic(prog(t, 3.6, 4.8))}>
-        <line x1={96} y1={1900} x2={1352} y2={1900} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
-        <Mono x={96} y={1944} text="MULUT LUBANG DILAS. GEDUNG RUNTUH. PELAT LOGAM TERSISA." size={21} color={P.chalk} tracking={0.04} />
-        <Mono x={96} y={1982} text={`MOHO MASIH ± ${KOLA_FACTS.mohoKm} KM DI BAWAH MATA BOR TERAKHIR.`} size={21} color={P.amber} tracking={0.04} />
-        <Mono x={96} y={2020} text="KERAK BASAH, HIDUP, DAN LEBIH PANAS DARI DUGAAN." size={21} color={P.mist} tracking={0.04} />
+        <line x1={96} y1={1720} x2={1352} y2={1720} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
+        <Mono x={96} y={1766} text="MULUT LUBANG DILAS. GEDUNG RUNTUH. PELAT LOGAM TERSISA." size={21} color={P.chalk} tracking={0.04} />
+        <Mono x={96} y={1804} text={`MOHO MASIH ± ${KOLA_FACTS.mohoKm} KM DI BAWAH MATA BOR TERAKHIR.`} size={21} color={P.amber} tracking={0.04} />
+        <Mono x={96} y={1842} text="KERAK BASAH, HIDUP, DAN LEBIH PANAS DARI DUGAAN." size={21} color={P.mist} tracking={0.04} />
       </g>
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={8} reveal={prog(t, 0, 0.6)} />
