@@ -678,8 +678,9 @@ const SlotScale: React.FC<{ x: number; groundY: number; w: number; drop: number;
   return (
     <g>
       {/* tanah */}
-      <rect x={0} y={groundY} width={W} height={H - groundY} fill="#141B21" opacity={p} />
-      <Hatch id="slot-ground" x={0} y={groundY} w={W} h={drop + 60} gap={24} color={P.mist} opacity={0.14 * p} />
+      <rect x={0} y={groundY} width={W} height={drop + 64} fill="#141B21" opacity={p} />
+      <Hatch id="slot-ground" x={0} y={groundY} w={W} h={drop + 64} gap={24} color={P.mist} opacity={0.16 * p} />
+      <line x1={0} y1={groundY + drop + 64} x2={W} y2={groundY + drop + 64} stroke={P.mistDim} strokeWidth={1.2} opacity={0.5 * p} />
       <line x1={0} y1={groundY} x2={W} y2={groundY} stroke={P.mist} strokeWidth={2} opacity={0.85 * p} />
       {/* celah */}
       <rect x={x - w / 2} y={groundY} width={w} height={drop * p} fill="#04070A" />
@@ -1100,8 +1101,8 @@ const FindingsRow: React.FC<{ y: number; reveal?: number }> = ({ y, reveal = 1 }
 const Plate1: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t }) => {
   return (
     <g>
-      <GroundCut x={430} y={1580} w={580} depth={380} reveal={prog(t, 2.4, 4.2)} />
       <Derrick x={720} groundY={1580} height={660} draw={prog(t, 0.4, 2.2)} snow={1} />
+      <GroundCut x={430} y={1580} w={580} depth={380} reveal={prog(t, 2.4, 4.2)} />
       {/* ukuran menara 60 m */}
       <g opacity={easeOutCubic(prog(t, 1.8, 2.8))}>
         <line x1={1012} y1={1580} x2={1012} y2={920} stroke={P.mist} strokeWidth={1.4} />
@@ -1153,15 +1154,13 @@ const Plate2: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
 const Plate3: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t }) => {
   return (
     <g>
-      <SlotScale x={430} groundY={1420} w={Math.max(3, 114 * easeOutCubic(prog(t, 0.4, 1.6)))} drop={420} reveal={prog(t, 0.2, 1.2)} />
-      <HumanScale x={980} y={1420} h={840} reveal={prog(t, 1.2, 2.4)} />
-      <BigNumber value="23" unit="SENTIMETER" note="DIAMETER LUBANG — SELEBAR PIRING MAKAN" reveal={prog(t, 1.0, 2.0)} size={250} y={2060} />
+      <SlotScale x={600} groundY={1400} w={Math.max(3, 114 * easeOutCubic(prog(t, 0.4, 1.6)))} drop={250} reveal={prog(t, 0.2, 1.2)} />
+      <HumanScale x={900} y={1400} h={840} reveal={prog(t, 1.2, 2.4)} />
+      <BigNumber value="23" unit="SENTIMETER" note="DIAMETER LUBANG — SELEBAR PIRING MAKAN" reveal={prog(t, 1.0, 2.0)} size={230} y={2110} />
       <g opacity={easeOutCubic(prog(t, 2.0, 3.2))}>
-        <line x1={96} y1={1720} x2={1352} y2={1720} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
-        <Mono x={96} y={1764} text={`JIKA LEBAR ${nf(1, 0)} METER, PANJANGNYA ${nf(53, 0)} KILOMETER`} size={20} color={P.mist} tracking={0.1} />
-        <Mono x={96} y={1800} text="KARENA ITU TIDAK ADA YANG BISA TURUN." size={20} color={P.orange} tracking={0.1} />
+        <Mono x={96} y={1770} text={`JIKA LEBAR ${nf(1, 0)} METER, PANJANGNYA ${nf(53, 0)} KILOMETER`} size={20} color={P.mist} tracking={0.1} />
+        <Mono x={96} y={1806} text="KARENA ITU TIDAK ADA YANG BISA TURUN." size={20} color={P.orange} tracking={0.1} />
       </g>
-      <Mono x={1352} y={700} text="DIPERBESAR 3.000×" size={18} color={P.mistDim} anchor="end" tracking={0.18} />
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={3} reveal={prog(t, 0, 0.6)} />
       <Mono x={96} y={2464} text={CAPS[3].toUpperCase()} size={16} color={P.mistDim} tracking={0.14} />
