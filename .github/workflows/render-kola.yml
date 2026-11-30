@@ -170,6 +170,10 @@ jobs:
             mv "out/qa/hi_$(printf %02d $i).jpg" "out/qa/hi_ch${i}_${s}.jpg"
           done
           rm -f out/qa/f_*.jpg out/qa/select_hi.txt
+
+          # paket YouTube disusun dari data film, bukan diketik ulang
+          python3 tools/package_video.py
+          cp out/Paket\ YouTube\ -\ *.txt out/qa/paket.txt
           ls -lh out/ out/qa/
       - uses: actions/upload-artifact@v4
         with:
@@ -178,6 +182,7 @@ jobs:
             *.mp4
             out/qa/*.jpg
             out/qa/*.txt
+            out/Paket YouTube - *.txt
           compression-level: 0
           retention-days: 30
       - name: Register deliverables manifest

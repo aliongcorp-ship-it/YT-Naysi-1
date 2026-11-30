@@ -664,6 +664,39 @@ const HumanScale: React.FC<{ x: number; y: number; h: number; reveal?: number }>
 };
 
 // ---------------------------------------------------------------------------
+// objek 4c — celah 23 cm di tanah, manusia di tepinya (skala sama)
+// ---------------------------------------------------------------------------
+
+const SlotScale: React.FC<{ x: number; groundY: number; w: number; drop: number; reveal?: number }> = ({
+  x,
+  groundY,
+  w,
+  drop,
+  reveal = 1,
+}) => {
+  const p = easeOutCubic(reveal);
+  return (
+    <g>
+      {/* tanah */}
+      <rect x={0} y={groundY} width={W} height={H - groundY} fill="#141B21" opacity={p} />
+      <Hatch id="slot-ground" x={0} y={groundY} w={W} h={drop + 60} gap={24} color={P.mist} opacity={0.14 * p} />
+      <line x1={0} y1={groundY} x2={W} y2={groundY} stroke={P.mist} strokeWidth={2} opacity={0.85 * p} />
+      {/* celah */}
+      <rect x={x - w / 2} y={groundY} width={w} height={drop * p} fill="#04070A" />
+      <line x1={x - w / 2} y1={groundY} x2={x - w / 2} y2={groundY + drop * p} stroke={P.chalk} strokeWidth={2.4} />
+      <line x1={x + w / 2} y1={groundY} x2={x + w / 2} y2={groundY + drop * p} stroke={P.chalk} strokeWidth={2.4} />
+      {/* ukuran di mulut celah */}
+      <g opacity={easeOutCubic(prog(reveal, 0.4, 1))}>
+        <line x1={x - w / 2} y1={groundY - 44} x2={x + w / 2} y2={groundY - 44} stroke={P.orange} strokeWidth={1.8} />
+        <line x1={x - w / 2} y1={groundY - 54} x2={x - w / 2} y2={groundY - 34} stroke={P.orange} strokeWidth={1.8} />
+        <line x1={x + w / 2} y1={groundY - 54} x2={x + w / 2} y2={groundY - 34} stroke={P.orange} strokeWidth={1.8} />
+        <Mono x={x} y={groundY - 62} text="23 CM" size={18} color={P.orange} anchor="middle" tracking={0.2} />
+      </g>
+    </g>
+  );
+};
+
+// ---------------------------------------------------------------------------
 // objek 5 — gauge suhu
 // ---------------------------------------------------------------------------
 
@@ -765,12 +798,12 @@ const HoleCollapse: React.FC<{ x: number; y: number; reveal?: number; squeeze?: 
   squeeze = 1,
 }) => {
   const rows = [
-    { depth: '11.200 M', w: 1.0, label: '23 CM' },
-    { depth: '11.600 M', w: 0.72, label: '17 CM' },
-    { depth: '12.000 M', w: 0.4, label: '9 CM' },
-    { depth: '12.262 M', w: 0.0, label: '0' },
+    { depth: '11.200 M', w: 1.0, label: 'DINDING UTUH' },
+    { depth: '11.600 M', w: 0.74, label: 'MULAI MENYEMPIT' },
+    { depth: '12.000 M', w: 0.42, label: 'BOR TERJEPIT' },
+    { depth: '12.262 M', w: 0.14, label: 'BERHENTI 1992' },
   ];
-  const r0 = 104;
+  const r0 = 128;
   return (
     <g>
       {rows.map((row, k) => {
@@ -797,7 +830,7 @@ const HoleCollapse: React.FC<{ x: number; y: number; reveal?: number; squeeze?: 
           </g>
         );
       })}
-      <Mono x={x} y={y + 4 * 214 - 40} text="CELAH TERTUTUP SEBELUM 12.262 M" size={17} color={P.orange} anchor="middle" tracking={0.16} />
+      <Mono x={x} y={y - 96} text="PENAMPANG SKEMATIS · MAKIN KE BAWAH MAKIN SEMPIT" size={16} color={P.mistDim} anchor="middle" tracking={0.14} />
     </g>
   );
 };
@@ -1118,11 +1151,10 @@ const Plate2: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
 // ---------------------------------------------------------------------------
 
 const Plate3: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t }) => {
-  const r = 84 * easeOutCubic(prog(t, 0.2, 1.6));
   return (
     <g>
-      <HoleSection cx={330} cy={1180} r={Math.max(4, r)} reveal={prog(t, 0.2, 1.4)} showMetre={false} />
-      <HumanScale x={820} y={1560} h={840} reveal={prog(t, 1.6, 2.8)} />
+      <SlotScale x={430} groundY={1420} w={Math.max(3, 114 * easeOutCubic(prog(t, 0.4, 1.6)))} drop={420} reveal={prog(t, 0.2, 1.2)} />
+      <HumanScale x={980} y={1420} h={840} reveal={prog(t, 1.2, 2.4)} />
       <BigNumber value="23" unit="SENTIMETER" note="DIAMETER LUBANG — SELEBAR PIRING MAKAN" reveal={prog(t, 1.0, 2.0)} size={250} y={2060} />
       <g opacity={easeOutCubic(prog(t, 2.0, 3.2))}>
         <line x1={96} y1={1720} x2={1352} y2={1720} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
