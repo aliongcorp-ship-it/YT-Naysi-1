@@ -198,8 +198,7 @@ Diunggah 2026-11-30 dari rilis `kola-d888674` (commit `d888674`).
 | Master mp4 | `1F5RFLRtlHMNuiRi8sN4m8onAYp8K4LZp` | 22.839.907 B |
 | Paket YouTube txt | `1Qa6SApwQeM3SW-NTBIYZfrgK90IT7f8y` | 2.379 B |
 
-- Folder video: **YT Naysi / video short** → `1znRbjkt8wbZxuwPIWe_UMDiitmrw…`
-  (id lengkap: `1znRbjkt8wbZxuwPIWe_UMDiitmwQNtaT`).
+- Folder video: **YT Naysi / video short** → `1znRbjkt8wbZxuwPIWe_UMDiitmwQNtaT`.
 - Folder paket: **YT Naysi / paket** → `1Gd_POQqiDc2Se0Kby9-gYwGNr9jGfR5J`.
 - Nama berkas mengikuti pola sebelumnya: `<judul> - Naysi - 1440x2560 90fps.mp4`.
 
