@@ -327,7 +327,8 @@ export const Derrick: React.FC<{
   return (
     <g>
       {/* tanah */}
-      <rect x={0} y={groundY} width={W} height={H - groundY} fill="#101519" />
+      <rect x={0} y={groundY} width={W} height={H - groundY} fill="#151C22" />
+      <rect x={0} y={groundY + 120} width={W} height={H - groundY} fill="#111820" />
       <line x1={0} y1={groundY} x2={W} y2={groundY} stroke={P.mist} strokeWidth={2} opacity={0.8} />
       <Hatch id="ground1" x={0} y={groundY} w={W} h={H - groundY} gap={22} color={P.mistDim} opacity={0.1} />
       {/* salju */}
@@ -526,6 +527,10 @@ export const HoleSection: React.FC<{ cx: number; cy: number; r: number; reveal?:
           <circle cx={cx} cy={cy} r={r} />
         </clipPath>
       </defs>
+      <path
+        d={`M ${sx} ${cy - square / 2 + 120} L ${sx + square} ${cy - square / 2} L ${sx + square} ${cy + square / 2} L ${sx} ${cy + square / 2} Z`}
+        fill="rgba(159,182,194,0.05)"
+      />
       <g clipPath="url(#core-clip)">
         <Hatch id="core-surface" x={cx - r} y={cy - r} w={r * 2} h={r * 2} gap={9} color={P.steelLit} opacity={0.35 * p} />
       </g>
@@ -545,6 +550,7 @@ export const HoleSection: React.FC<{ cx: number; cy: number; r: number; reveal?:
           strokeWidth={2}
         />
         <Mono x={sx + square / 2} y={cy + square / 2 + 44} text="1 METER" size={20} color={P.mist} anchor="middle" tracking={0.16} />
+        <Mono x={sx + square / 2} y={cy - square / 2 - 18} text={`${nf(4.3, 1)}× LEBIH LEBAR`} size={18} color={P.orange} anchor="middle" tracking={0.16} />
         <line x1={sx} y1={cy + square / 2 + 14} x2={sx + square} y2={cy + square / 2 + 14} stroke={P.mistDim} strokeWidth={1.4} />
         <line x1={sx} y1={cy + square / 2 + 6} x2={sx} y2={cy + square / 2 + 22} stroke={P.mistDim} strokeWidth={1.4} />
         <line x1={sx + square} y1={cy + square / 2 + 6} x2={sx + square} y2={cy + square / 2 + 22} stroke={P.mistDim} strokeWidth={1.4} />
@@ -939,8 +945,8 @@ const Plate2: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
   return (
     <g>
       <Ruler top={600} bottom={1740} depth={depth} />
-      <CrustColumn x={520} top={600} bottom={1740} depth={depth} labels={false} reveal={prog(t, 0, 0.8)} />
-      <ScaleBars x={800} y={980} w={470} reveal={prog(t, dur * 0.55, dur * 0.92)} highlight={3} />
+      <CrustColumn x={560} top={600} bottom={1740} depth={depth} labels={false} reveal={prog(t, 0, 0.8)} />
+      <ScaleBars x={860} y={920} w={430} reveal={prog(t, dur * 0.34, dur * 0.8)} highlight={3} />
       <BigNumber
         value={nf(Math.round(depth / 10) * 10, 0)}
         unit="METER"
@@ -960,10 +966,10 @@ const Plate2: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
 // ---------------------------------------------------------------------------
 
 const Plate3: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t }) => {
-  const r = 100 * easeOutCubic(prog(t, 0.2, 1.6));
+  const r = 82 * easeOutCubic(prog(t, 0.2, 1.6));
   return (
     <g>
-      <HoleSection cx={296} cy={1120} r={Math.max(4, r)} reveal={prog(t, 0.2, 1.4)} />
+      <HoleSection cx={300} cy={1080} r={Math.max(4, r)} reveal={prog(t, 0.2, 1.4)} />
       <BigNumber value="23" unit="SENTIMETER" note="DIAMETER LUBANG — SELEBAR PIRING MAKAN" reveal={prog(t, 1.0, 2.0)} size={250} y={2060} />
       <g opacity={easeOutCubic(prog(t, 2.0, 3.2))}>
         <line x1={96} y1={1720} x2={1352} y2={1720} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
@@ -993,8 +999,8 @@ const Plate4: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
         <Mono x={700} y={1744} text="KERAK 35–40 KM" size={20} color={P.chalk} anchor="middle" tracking={0.16} />
         <Mono x={700} y={1776} text="BELUM TERTEMBUS" size={17} color={P.mistDim} anchor="middle" tracking={0.16} />
       </g>
-      <BigNumber value="35–40" unit="KILOMETER" note="TEBAL KERAK BENUA DI TITIK INI" reveal={prog(t, 1.2, 2.2)} size={165} />
-      <CrustStrip x={760} y={1880} w={560} reveal={prog(t, 2.2, 3.2)} />
+      <BigNumber value="35–40" unit="KILOMETER" note="TEBAL KERAK BENUA DI TITIK INI" reveal={prog(t, 1.2, 2.2)} size={165} y={2040} />
+      <CrustStrip x={96} y={1560} w={560} reveal={prog(t, 2.2, 3.2)} />
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={4} reveal={prog(t, 0, 0.6)} />
       <Mono x={96} y={2464} text="RASIO: 12.262 / 35.000 = 0,35" size={16} color={P.mistDim} tracking={0.14} />
