@@ -137,3 +137,45 @@ lapisan tidak saling impor; tanpa localhost/three/partikel.
 
 Sumber: Kola Superdeep Borehole (SG-3) — laporan Soviet/Rusia, Nature 1989
 ("The Kola superdeep drill hole"), USGS crust thickness, NOAA Mariana 10.935 m.
+
+## 8. Status produksi
+
+VO selesai dan terukur. Semua waktu di bawah berasal dari `ffprobe` pada
+`public/audio/kola/vo_0N.mp3`, bukan perkiraan.
+
+| Bab | Mulai | Durasi | Slug | Angka di layar |
+| --- | --- | --- | --- | --- |
+| 01 | 0,35 | 22,84 | menara | 0 m |
+| 02 | 23,47 | 22,02 | kedalaman | 12.262 m |
+| 03 | 45,77 | 15,38 | lebar | 23 cm |
+| 04 | 61,43 | 24,07 | lapisan | 35–40 km |
+| 05 | 85,78 | 14,50 | temuan | 180 °C |
+| 06 | 100,56 | 28,94 | berhenti | 1989 |
+| 07 | 129,78 | 14,63 | mitos | 1989 |
+| 08 | 144,69 | 30,36 | penutup | 6.371 km |
+
+Total master **175,94 s** (2:55,9) = **15.835 frame** @90 fps, −14,2 LUFS.
+
+Berkas yang benar-benar ada sekarang (bukan rencana):
+
+```
+scenes/core.ts            format, matematika, token identitas (semua film)
+scenes/script.tsx         211 baris — data film aktif, tanpa JSX
+scenes/kola/vo.ts         teks VO, peta bab, fakta, KOLA_FRAMES
+scenes/kola/cards.ts      68 kartu caption + cue kata (tools/kola_cards.py)
+scenes/kola.tsx           objek + 8 plat + KolaFilm
+scenes/matahari-script.tsx data film #1 (arsip, masih bisa dirender)
+tools/voice_chain.sh      mastering VO → −14 LUFS, TP −1,5 dBFS
+```
+
+Penyesuaian dari rencana awal:
+
+- Nama berkas lapisan tetap `scenes/kola/*` (bukan `scenes/yN.tsx` di akar)
+  supaya film #1 tidak bertabrakan nama. Pemecahan ke beberapa lapisan
+  dilakukan kalau `scenes/kola.tsx` melewati 3.000 baris.
+- `scenes/film.tsx` menampung dua komposisi: `Naysi` (film #1) dan `Kola`.
+- `render-kola.yml` memuat sendiri `public/audio/kola/master.mp3`; `render.yml`
+  sekarang hanya untuk berkas film #1.
+
+Yang belum: QA bingkai pertama, penghalusan plat 03/05/07, dan kartu paket
+YouTube. Angka-angka di §7 sudah dipakai apa adanya di layar.
