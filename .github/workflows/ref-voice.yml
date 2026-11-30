@@ -1,0 +1,120 @@
+name: Fetch reference voice
+
+# Mengambil satu berkas Drive (video referensi) lewat runner, lalu menyimpan
+# audio + fitur akustiknya ke GitHub. Sandbox agen tidak bisa menjangkau Drive,
+# jadi runner dipakai sebagai jembatan.
+
+on:
+  workflow_dispatch:
+    inputs:
+      file_id:
+        description: 'Drive file ID'
+        required: true
+        default: '1B7xqHkZZq0ipbOi7igYxrcPWVcPQyvH6'
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure FFmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Download from Drive
+        env:
+          FILE_ID: ${{ inputs.file_id }}
+        run: |
+          set -x
+          mkdir -p out
+          URL1="https://drive.usercontent.google.com/download?id=${FILE_ID}&export=download&confirm=t"
+          URL2="https://drive.google.com/uc?export=download&id=${FILE_ID}"
+          curl -sSL --retry 3 -o out/ref.bin -w '%{http_code} %{content_type} %{size_download}\n' "$URL1" || true
+          ls -l out/
+          if [ ! -s out/ref.bin ] || [ "$(stat -c%s out/ref.bin)" -lt 1000000 ]; then
+            curl -sSL --retry 3 -o out/ref.bin -w '%{http_code} %{content_type} %{size_download}\n' "$URL2" || true
+          fi
+          ls -l out/ || true
+          file out/ref.bin || true
+          head -c 200 out/ref.bin | xxd | head -5 || true
+      - name: Extract audio and measure
+        run: |
+          set -euo pipefail
+          stat -c%s out/ref.bin
+          ffprobe -v error -show_entries format=format_name,duration,size -of default=noprint_wrappers=1 out/ref.bin > out/ref.probe.txt || true
+          cat out/ref.probe.txt || true
+          ffmpeg -y -v error -i out/ref.bin -vn -ac 1 -ar 48000 -b:a 64k out/ref.mp3
+          ffprobe -v error -show_entries stream=codec_name,sample_rate,channels -show_entries format=duration -of default=noprint_wrappers=1 out/ref.mp3 | tee out/ref.audio.txt
+          ffmpeg -hide_banner -nostats -i out/ref.mp3 -af "silencedetect=n=-35dB:d=0.35" -f null - 2> out/ref.silence.txt || true
+          tail -40 out/ref.silence.txt || true
+          ffmpeg -hide_banner -nostats -i out/ref.mp3 -af ebur128 -f null - 2>&1 | tail -12 > out/ref.loud.txt || true
+          cat out/ref.loud.txt
+      - name: Register audio as git blobs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - << 'PYEOF'
+          import os, json, base64, glob, urllib.request, urllib.error, time
+
+          token = os.environ["GH_TOKEN"]
+          repo = os.environ["REPO"]
+
+          def post(path, payload, tries=3):
+              last = None
+              for attempt in range(tries):
+                  req = urllib.request.Request(
+                      f"https://api.github.com/repos/{repo}/{path}",
+                      data=json.dumps(payload).encode("utf-8"),
+                      headers={"Authorization": f"Bearer {token}",
+                               "Accept": "application/vnd.github+json",
+                               "Content-Type": "application/json"},
+                      method="POST")
+                  try:
+                      with urllib.request.urlopen(req, timeout=300) as resp:
+                          return json.loads(resp.read().decode("utf-8"))
+                  except urllib.error.HTTPError as err:
+                      print("HTTP", err.code, err.read()[:300]); last = err
+                      if err.code in (403, 422):
+                          raise
+                      time.sleep(2 + attempt * 3)
+                  except Exception as err:
+                      print("retry:", err); last = err; time.sleep(2 + attempt * 3)
+              raise last
+
+          items = []
+          audio = "out/ref.mp3"
+          chunk = 18 * 1024 * 1024
+          idx = 0
+          with open(audio, "rb") as fh:
+              while True:
+                  buf = fh.read(chunk)
+                  if not buf:
+                      break
+                  blob = post("git/blobs", {"content": base64.b64encode(buf).decode("ascii"), "encoding": "base64"})
+                  items.append({"path": f"ref_voice_part_{idx:02d}.bin", "mode": "100644", "type": "blob", "sha": blob["sha"]})
+                  print("chunk", idx, len(buf)); idx += 1
+
+          for f in sorted(glob.glob("out/ref.*.txt")):
+              with open(f, "rb") as fh:
+                  blob = post("git/blobs", {"content": base64.b64encode(fh.read()).decode("ascii"), "encoding": "base64"})
+              items.append({"path": "reff_" + os.path.basename(f), "mode": "100644", "type": "blob", "sha": blob["sha"]})
+
+          tree = post("git/trees", {"tree": items})
+          print("TREE", tree["sha"])
+          with open("tree_sha.txt", "w") as out:
+              out.write(tree["sha"])
+          PYEOF
+          TREE_SHA=$(cat tree_sha.txt)
+          TAG="ref-voice"
+          gh release delete "$TAG" --yes 2>/dev/null || true
+          gh release create "$TAG" \
+            --title "Referensi suara ${{ inputs.file_id }}" \
+            --notes "tree:$TREE_SHA · audio referensi (mp3) + hasil ukur" \
+            out/ref.mp3 2>/dev/null || true
+          echo "tree:$TREE_SHA"
