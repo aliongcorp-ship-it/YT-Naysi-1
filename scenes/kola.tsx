@@ -21,6 +21,7 @@ import {
   DEPTH_TICKS,
   FINDINGS,
   KOLA_FACTS,
+  PLAN_ROWS,
   SCALE_ROWS,
   clamp01,
   depthY,
@@ -198,6 +199,356 @@ export const Hatch: React.FC<{
 };
 
 // ---------------------------------------------------------------------------
+// tekstur 2 — kertas gambar: grid halus, bingkai, tanda sudut
+// Statis: tidak ada yang bergerak, hanya memberi rasa "lembar gambar".
+// ---------------------------------------------------------------------------
+
+const Sheet: React.FC<{ opacity?: number }> = ({ opacity = 1 }) => {
+  const marks: React.ReactNode[] = [];
+  for (let x = 40; x < W - 40; x += 40) {
+    const major = (x - 40) % 200 === 0;
+    marks.push(
+      <line
+        key={`gx${x}`}
+        x1={x}
+        y1={40}
+        x2={x}
+        y2={H - 40}
+        stroke={P.ice}
+        strokeWidth={major ? 1 : 0.6}
+        opacity={major ? 0.07 : 0.03}
+      />,
+    );
+  }
+  for (let y = 40; y < H - 40; y += 40) {
+    const major = (y - 40) % 200 === 0;
+    marks.push(
+      <line
+        key={`gy${y}`}
+        x1={40}
+        y1={y}
+        x2={W - 40}
+        y2={y}
+        stroke={P.ice}
+        strokeWidth={major ? 1 : 0.6}
+        opacity={major ? 0.07 : 0.03}
+      />,
+    );
+  }
+  const corners: [number, number, number, number][] = [
+    [40, 40, 1, 1],
+    [W - 40, 40, -1, 1],
+    [40, H - 40, 1, -1],
+    [W - 40, H - 40, -1, -1],
+  ];
+  return (
+    <g opacity={opacity}>
+      {marks}
+      <rect x={40} y={40} width={W - 80} height={H - 80} fill="none" stroke={P.mistDim} strokeWidth={1} opacity={0.26} />
+      {corners.map(([cx, cy, sx, sy], k) => (
+        <g key={`cn${k}`} stroke={P.mist} strokeWidth={2} opacity={0.45}>
+          <line x1={cx} y1={cy} x2={cx + 34 * sx} y2={cy} />
+          <line x1={cx} y1={cy} x2={cx} y2={cy + 34 * sy} />
+        </g>
+      ))}
+    </g>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// tekstur 3 — perlapisan batuan (garis bergelombang, jarak tidak rata)
+// ---------------------------------------------------------------------------
+
+const Strata: React.FC<{
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  gap?: number;
+  seed?: number;
+  color?: string;
+  opacity?: number;
+  id: string;
+}> = ({ x, y, w, h, gap = 36, seed = 1, color = P.mist, opacity = 0.2, id }) => {
+  const rows: React.ReactNode[] = [];
+  const n = Math.ceil(h / gap);
+  for (let k = 0; k < n; k += 1) {
+    const jitter = (hash(seed, k, 2) - 0.5) * gap * 0.6;
+    const yy = y + k * gap + jitter;
+    const amp = 2 + hash(seed, k, 3) * 7;
+    const ph = hash(seed, k, 4) * Math.PI * 2;
+    const steps = 10;
+    let d = `M ${x} ${yy.toFixed(1)}`;
+    for (let s = 1; s <= steps; s += 1) {
+      const px = x + (w * s) / steps;
+      const py = yy + Math.sin(ph + s * 0.85) * amp;
+      d += ` L ${px.toFixed(1)} ${py.toFixed(1)}`;
+    }
+    rows.push(
+      <path
+        key={k}
+        d={d}
+        fill="none"
+        stroke={color}
+        strokeWidth={hash(seed, k, 5) > 0.82 ? 1.8 : 1}
+        opacity={0.35 + hash(seed, k, 6) * 0.65}
+      />,
+    );
+  }
+  return (
+    <g opacity={opacity}>
+      <defs>
+        <clipPath id={`strata-${id}`}>
+          <rect x={x} y={y} width={w} height={h} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#strata-${id})`}>{rows}</g>
+    </g>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// tekstur 4 — butir mineral (statis, bukan partikel bergerak)
+// ---------------------------------------------------------------------------
+
+const Speckle: React.FC<{
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  seed?: number;
+  cell?: number;
+  density?: number;
+  color?: string;
+  opacity?: number;
+  id: string;
+}> = ({ x, y, w, h, seed = 5, cell = 16, density = 0.34, color = P.ice, opacity = 0.3, id }) => {
+  const marks: React.ReactNode[] = [];
+  const cols = Math.ceil(w / cell);
+  const rows = Math.ceil(h / cell);
+  if (cols * rows < 9000) {
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = 0; c < cols; c += 1) {
+        const v = hash(c + seed, r, 9);
+        if (v < density) continue;
+        const px = x + c * cell + hash(c, r, 11) * cell;
+        const py = y + r * cell + hash(c, r, 12) * cell;
+        const kind = hash(c, r, 13);
+        if (kind > 0.62) {
+          marks.push(<circle key={`${r}-${c}`} cx={px} cy={py} r={0.9 + kind * 2.6} fill={color} opacity={0.3 + kind * 0.6} />);
+        } else {
+          const len = 4 + kind * 10;
+          marks.push(
+            <line
+              key={`${r}-${c}`}
+              x1={px}
+              y1={py}
+              x2={px + len}
+              y2={py + len * 0.35}
+              stroke={color}
+              strokeWidth={1}
+              opacity={0.25 + kind}
+            />,
+          );
+        }
+      }
+    }
+  }
+  return (
+    <g opacity={opacity}>
+      <defs>
+        <clipPath id={`spk-${id}`}>
+          <rect x={x} y={y} width={w} height={h} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#spk-${id})`}>{marks}</g>
+    </g>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// anotasi — balon bernomor + garis penunjuk + istilah
+// ---------------------------------------------------------------------------
+
+const Callout: React.FC<{
+  n: number;
+  ax: number;
+  ay: number;
+  bx: number;
+  by: number;
+  label: string;
+  sub?: string;
+  side?: 'l' | 'r';
+  reveal?: number;
+  color?: string;
+}> = ({ n, ax, ay, bx, by, label, sub, side = 'r', reveal = 1, color = P.orange }) => {
+  const p = easeOutCubic(reveal);
+  const ex = bx + (side === 'r' ? 26 : -26);
+  const anchor = side === 'r' ? 'start' : 'end';
+  return (
+    <g opacity={p}>
+      <path
+        d={`M ${ax} ${ay} L ${ax + (side === 'r' ? 34 : -34)} ${ay} L ${bx} ${by}`}
+        fill="none"
+        stroke={color}
+        strokeWidth={1.6}
+        opacity={0.75}
+        strokeDasharray={p < 1 ? `${120 * p} 400` : undefined}
+      />
+      <circle cx={ax} cy={ay} r={17} fill={P.deep} stroke={color} strokeWidth={2} />
+      <Mono x={ax} y={ay + 6} text={String(n)} size={17} color={color} anchor="middle" tracking={0.02} />
+      <circle cx={ax} cy={ay} r={3.2} fill={color} />
+      <Mono x={ex} y={by + 1} text={label} size={19} color={P.chalk} anchor={anchor} tracking={0.12} />
+      {sub ? <Mono x={ex} y={by + 25} text={sub} size={16} color={P.mistDim} anchor={anchor} tracking={0.04} /> : null}
+    </g>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// legenda simbol — satu kotak, tiga baris
+// ---------------------------------------------------------------------------
+
+const Legend: React.FC<{
+  x: number;
+  y: number;
+  w?: number;
+  items: readonly { label: string; kind: 'solid' | 'dash' | 'hatch' | 'dot' }[];
+  reveal?: number;
+  title?: string;
+}> = ({ x, y, w = 340, items, reveal = 1, title = 'LEGENDA' }) => {
+  const p = easeOutCubic(reveal);
+  const rowH = 46;
+  const h = 64 + items.length * rowH;
+  return (
+    <g opacity={p}>
+      <rect x={x} y={y} width={w} height={h} fill="rgba(8,12,16,0.72)" stroke={P.steelLit} strokeWidth={1.2} />
+      <line x1={x} y1={y + 44} x2={x + w} y2={y + 44} stroke={P.steelLit} strokeWidth={1} opacity={0.8} />
+      <Mono x={x + 18} y={y + 30} text={title} size={17} color={P.mist} tracking={0.22} />
+      {items.map((it, k) => {
+        const cy = y + 64 + k * rowH + 8;
+        return (
+          <g key={it.label}>
+            {it.kind === 'solid' ? (
+              <line x1={x + 18} y1={cy} x2={x + 66} y2={cy} stroke={P.orange} strokeWidth={5} />
+            ) : null}
+            {it.kind === 'dash' ? (
+              <line x1={x + 18} y1={cy} x2={x + 66} y2={cy} stroke={P.mist} strokeWidth={2} strokeDasharray="7 6" />
+            ) : null}
+            {it.kind === 'hatch' ? (
+              <g>
+                <rect x={x + 18} y={cy - 11} width={48} height={22} fill="none" stroke={P.mistDim} strokeWidth={1} />
+                <Hatch id={`lg${k}${title.length}`} x={x + 18} y={cy - 11} w={48} h={22} gap={7} color={P.mist} opacity={0.7} />
+              </g>
+            ) : null}
+            {it.kind === 'dot' ? <circle cx={x + 42} cy={cy} r={6} fill={P.chalk} /> : null}
+            <Mono x={x + 82} y={cy + 6} text={it.label} size={17} color={P.chalkDim} tracking={0.08} />
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// rangkaian bor: batang, sambungan tiap 9 m, dan mata bor di ujung
+// ---------------------------------------------------------------------------
+
+const DrillString: React.FC<{
+  cx: number;
+  top: number;
+  bottom: number;
+  reveal?: number;
+  joints?: number;
+  bit?: number;
+}> = ({ cx, top, bottom, reveal = 1, joints = 26, bit = 1 }) => {
+  const p = easeOutCubic(reveal);
+  const len = (bottom - top) * p;
+  const ticks: React.ReactNode[] = [];
+  for (let k = 1; k <= joints; k += 1) {
+    const yy = top + (len * k) / (joints + 1);
+    ticks.push(<rect key={k} x={cx - 9} y={yy} width={18} height={4} fill={P.chalk} opacity={0.55} />);
+  }
+  return (
+    <g>
+      <line x1={cx} y1={top} x2={cx} y2={top + len} stroke={P.chalk} strokeWidth={2.4} opacity={0.75} />
+      {p > 0.2 ? ticks : null}
+      {bit > 0 && p > 0.85 ? (
+        <g transform={`translate(${cx} ${top + len})`} opacity={bit}>
+          <path d="M -11 0 L -16 26 L 16 26 L 11 0 Z" fill={P.steelLit} stroke={P.chalk} strokeWidth={1.2} />
+          <circle cx={-7} cy={33} r={7} fill={P.orange} opacity={0.9} />
+          <circle cx={7} cy={33} r={7} fill={P.orange} opacity={0.9} />
+          <circle cx={0} cy={12} r={3} fill={P.deep} />
+        </g>
+      ) : null}
+    </g>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// plat 8 — tiga kedalaman pada satu sumbu: tercapai, rencana, Moho
+// ---------------------------------------------------------------------------
+
+const PlanBar: React.FC<{ x: number; y: number; w: number; reveal?: number; grow?: number }> = ({
+  x,
+  y,
+  w,
+  reveal = 1,
+  grow = 1,
+}) => {
+  const maxKm = 40;
+  const labelW = 210;
+  const trackW = w - labelW - 150;
+  const kmX = (km: number): number => x + labelW + (km / maxKm) * trackW;
+  const rows: React.ReactNode[] = [];
+  PLAN_ROWS.forEach((r, k) => {
+    const ry = y + k * 168;
+    const p = easeOutCubic(clamp01(grow - k * 0.12));
+    const len = (kmX(r.to) - kmX(0)) * p;
+    const h = 54;
+    rows.push(
+      <g key={r.name}>
+        <Mono x={x} y={ry + 34} text={r.name} size={21} color={r.tone === 'orange' ? P.orange : P.chalk} tracking={0.16} />
+        <rect x={kmX(0)} y={ry} width={trackW} height={h} fill={P.coal} opacity={0.55} />
+        {r.tone === 'orange' ? (
+          <rect x={kmX(0)} y={ry} width={Math.max(0, len)} height={h} fill={P.orange} opacity={0.92} />
+        ) : null}
+        {r.tone === 'dashed' ? (
+          <rect x={kmX(0)} y={ry} width={Math.max(0, len)} height={h} fill="none" stroke={P.mist} strokeWidth={2.4} strokeDasharray="10 8" />
+        ) : null}
+        {r.tone === 'cold' ? (
+          <g>
+            <rect x={kmX(0)} y={ry} width={Math.max(0, len)} height={h} fill={P.steel} opacity={0.85} />
+            <Hatch id={`plan${k}`} x={kmX(0)} y={ry} w={Math.max(0, len)} h={h} gap={12} color={P.mist} opacity={0.35} />
+            <line x1={kmX(0)} y1={ry} x2={kmX(0) + Math.max(0, len)} y2={ry} stroke={P.chalk} strokeWidth={1.4} opacity={0.6} />
+          </g>
+        ) : null}
+        <Mono x={kmX(0) + Math.max(0, len) + 16} y={ry + 36} text={r.read} size={20} color={P.chalk} tracking={0.08} />
+      </g>,
+    );
+  });
+  return (
+    <g opacity={reveal}>
+      <line x1={x} y1={y - 26} x2={x} y2={y + 3 * 168 - 90} stroke={P.mistDim} strokeWidth={1.4} opacity={0.5} />
+      {rows}
+      {/* selisih 2,7 km antara tercapai dan rencana */}
+      <g opacity={easeOutCubic(clamp01(grow - 0.6))}>
+        <line x1={kmX(12.262)} y1={y - 10} x2={kmX(12.262)} y2={y + 3 * 168 - 96} stroke={P.orangeDeep} strokeWidth={1.4} strokeDasharray="5 7" />
+        <line x1={kmX(15)} y1={y - 10} x2={kmX(15)} y2={y + 3 * 168 - 96} stroke={P.mistDim} strokeWidth={1.4} strokeDasharray="5 7" />
+        <Mono x={kmX(15) + 12} y={y + 150} text="SELISIH 2,7 KM" size={18} color={P.amber} tracking={0.12} />
+      </g>
+      {/* skala dasar */}
+      {[0, 10, 20, 30, 40].map((km) => (
+        <g key={`ax${km}`}>
+          <line x1={kmX(km)} y1={y + 3 * 168 - 84} x2={kmX(km)} y2={y + 3 * 168 - 74} stroke={P.mistDim} strokeWidth={1.2} />
+          <Mono x={kmX(km)} y={y + 3 * 168 - 52} text={km === 0 ? '0' : `${km} KM`} size={16} color={P.mistDim} anchor="middle" tracking={0.1} />
+        </g>
+      ))}
+      <line x1={kmX(0)} y1={y + 3 * 168 - 84} x2={kmX(maxKm)} y2={y + 3 * 168 - 84} stroke={P.mistDim} strokeWidth={1.2} opacity={0.7} />
+    </g>
+  );
+};
+
+// ---------------------------------------------------------------------------
 // penggaris kedalaman: satu-satunya garis vertikal di film ini
 // ---------------------------------------------------------------------------
 
@@ -257,8 +608,9 @@ export const KolaStage: React.FC<{ children: React.ReactNode }> = ({ children })
           <stop offset="100%" stopColor={P.orange} stopOpacity={0} />
         </linearGradient>
       </defs>
+      <Sheet opacity={0.9} />
       {children}
-      <Grain />
+      <Grain opacity={0.035} />
     </svg>
     <Vignette />
   </AbsoluteFill>
@@ -385,7 +737,9 @@ const GroundCut: React.FC<{ x: number; y: number; w?: number; depth?: number; re
         return (
           <g key={k}>
             <rect x={x} y={yy} width={w} height={b.h} fill={b.tone} />
-            <Hatch id={`gc${k}`} x={x} y={yy} w={w} h={b.h} gap={b.gap} color={P.mist} opacity={0.22} />
+            <Hatch id={`gc${k}`} x={x} y={yy} w={w} h={b.h} gap={b.gap} color={P.mist} opacity={0.18} />
+            <Speckle id={`gcs${k}`} x={x} y={yy} w={w} h={b.h} seed={k * 5 + 2} cell={15} density={0.42} opacity={0.24} />
+            <Strata id={`gcl${k}`} x={x} y={yy} w={w} h={b.h} gap={b.gap * 1.7} seed={k + 4} opacity={0.15} />
           </g>
         );
       })}
@@ -396,8 +750,17 @@ const GroundCut: React.FC<{ x: number; y: number; w?: number; depth?: number; re
       <rect x={x + w / 2 - 13} y={y} width={26} height={depth * p} fill="#05080A" />
       <line x1={x + w / 2 - 13} y1={y} x2={x + w / 2 - 13} y2={y + depth * p} stroke={P.chalk} strokeWidth={2} opacity={0.9} />
       <line x1={x + w / 2 + 13} y1={y} x2={x + w / 2 + 13} y2={y + depth * p} stroke={P.chalk} strokeWidth={2} opacity={0.9} />
-      <Mono x={x} y={y + depth * p + 30} text="POTONGAN TANAH · SKALA DIPERBESAR" size={15} color={P.mistDim} tracking={0.14} />
-      <Mono x={x + w / 2 + 26} y={y + depth * p - 12} text="Ø 23 CM" size={16} color={P.orange} tracking={0.14} />
+      {/* selubung permukaan: dua pipa bersarang, corong di mulut lubang */}
+      <g opacity={p}>
+        <rect x={x + w / 2 - 24} y={y - 18} width={48} height={26} fill={P.steelLit} stroke={P.chalk} strokeWidth={1.2} opacity={0.9} />
+        <path d={`M ${x + w / 2 - 34} ${y - 18} L ${x + w / 2 - 24} ${y + 4} M ${x + w / 2 + 34} ${y - 18} L ${x + w / 2 + 24} ${y + 4}`} stroke={P.mist} strokeWidth={2} opacity={0.8} />
+        {[0.22, 0.4].map((f, k) => (
+          <rect key={k} x={x + w / 2 - 17 + k * 2} y={y + depth * p * f} width={34 - k * 4} height={6} fill={P.steelLit} stroke={P.chalk} strokeWidth={0.8} opacity={0.85} />
+        ))}
+      </g>
+      <DrillString cx={x + w / 2} top={y + 8} bottom={y + depth * p - 6} reveal={Math.min(1, p * 1.15)} joints={7} bit={1} />
+      <Mono x={x} y={y + depth * p + 32} text="POTONGAN TANAH · SKALA DIPERBESAR" size={20} color={P.mistDim} tracking={0.14} />
+      <Mono x={x + w / 2 + 40} y={y + depth * p - 10} text="Ø 23 CM" size={21} color={P.orange} tracking={0.14} />
     </g>
   );
 };
@@ -451,7 +814,9 @@ export const CrustColumn: React.FC<{
           return (
             <g key={b.name}>
               <rect x={x - wLeft} y={y0} width={wLeft} height={Math.max(0, y1 - y0)} fill="url(#k-rock)" />
-              <Hatch id={`b${k}`} x={x - wLeft} y={y0} w={wLeft} h={Math.max(0, y1 - y0)} gap={b.gap} color={P.mist} opacity={0.14} />
+              <Hatch id={`b${k}`} x={x - wLeft} y={y0} w={wLeft} h={Math.max(0, y1 - y0)} gap={b.gap} color={P.mist} opacity={0.12} />
+              <Speckle id={`bs${k}`} x={x - wLeft} y={y0} w={wLeft} h={Math.max(0, y1 - y0)} seed={k * 7 + 1} cell={14} density={0.44} opacity={0.26} />
+              <Strata id={`bl${k}`} x={x - wLeft} y={y0} w={wLeft} h={Math.max(0, y1 - y0)} gap={b.gap * 1.5} seed={k + 9} opacity={0.17} />
               <line x1={x - wLeft} y1={y1} x2={x + coreW + wRight} y2={y1} stroke={P.mist} strokeWidth={1.4} opacity={0.5} />
             </g>
           );
@@ -474,7 +839,8 @@ export const CrustColumn: React.FC<{
             />
           );
         })}
-        <Hatch id="right" x={x + coreW} y={top} w={wRight} h={bodyH} gap={34} color={P.steelLit} opacity={0.5} />
+        <Hatch id="right" x={x + coreW} y={top} w={wRight} h={bodyH} gap={34} color={P.steelLit} opacity={0.42} />
+        <Speckle id="rs" x={x + coreW} y={top} w={wRight} h={bodyH} seed={31} cell={17} density={0.5} opacity={0.18} />
       </g>
 
       {/* dinding lubang */}
@@ -485,7 +851,17 @@ export const CrustColumn: React.FC<{
       {[2000, 4000, 6000, 8000, 10000, 12000].map((d) => {
         const yy = depthY(d, top, bottom);
         if (yy > top + bodyH) return null;
-        return <rect key={d} x={x - coreW / 2 - 5} y={yy} width={coreW + 10} height={5} fill={P.steelLit} opacity={0.9} />;
+        return (
+          <g key={d}>
+            <rect x={x - coreW / 2 - 5} y={yy} width={coreW + 10} height={5} fill={P.steelLit} opacity={0.9} />
+            <path
+              d={`M ${x - coreW / 2 - 5} ${yy + 5} L ${x - coreW / 2 - 9} ${yy + 17} M ${x + coreW / 2 + 5} ${yy + 5} L ${x + coreW / 2 + 9} ${yy + 17}`}
+              stroke={P.chalk}
+              strokeWidth={1.6}
+              opacity={0.55}
+            />
+          </g>
+        );
       })}
 
       {labels && (
@@ -1104,19 +1480,20 @@ const Plate1: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t }) =
       <Derrick x={720} groundY={1580} height={660} draw={prog(t, 0.4, 2.2)} snow={1} />
       <GroundCut x={430} y={1580} w={580} depth={300} reveal={prog(t, 2.4, 4.2)} />
       {/* ukuran menara 60 m */}
-      <g opacity={easeOutCubic(prog(t, 1.8, 2.8))}>
-        <line x1={1012} y1={1580} x2={1012} y2={920} stroke={P.mist} strokeWidth={1.4} />
-        <line x1={1002} y1={1580} x2={1022} y2={1580} stroke={P.mist} strokeWidth={1.6} />
-        <line x1={1002} y1={920} x2={1022} y2={920} stroke={P.mist} strokeWidth={1.6} />
-        <Mono x={1032} y={1258} text={`${KOLA_FACTS.towerM} M`} size={22} color={P.mist} tracking={0.12} />
+      <g opacity={easeOutCubic(prog(t, 1.6, 2.6))}>
+        <line x1={1128} y1={1580} x2={1128} y2={920} stroke={P.mist} strokeWidth={1.4} />
+        <line x1={1116} y1={1580} x2={1140} y2={1580} stroke={P.mist} strokeWidth={1.6} />
+        <line x1={1116} y1={920} x2={1140} y2={920} stroke={P.mist} strokeWidth={1.6} />
+        <Mono x={1146} y={1258} text={`${KOLA_FACTS.towerM} M`} size={22} color={P.mist} tracking={0.12} />
       </g>
+      <Callout n={1} ax={594} ay={980} bx={470} by={940} side="l" label="MENARA BOR" sub="rangka baja, dibaut" reveal={prog(t, 2.0, 2.9)} />
+      <Callout n={2} ax={1046} ay={1620} bx={1096} by={1690} label="MEJA PUTAR" sub="memutar pipa" reveal={prog(t, 2.9, 3.8)} />
+      <Callout n={3} ax={1206} ay={1566} bx={1230} by={1486} label="TUNDRA" sub="Perisai Baltik" reveal={prog(t, 3.3, 4.2)} />
       <BigNumber value="0" unit="METER" note="TITIK NOL · SEMENANJUNG KOLA · 69°23′ LU" reveal={prog(t, 2.2, 3.4)} size={230} />
-      <Mono x={1352} y={1000} text="TUNDRA" size={18} color={P.mistDim} anchor="end" tracking={0.24} />
-      <Mono x={1352} y={1030} text="MUSIM DINGIN" size={18} color={P.mistDim} anchor="end" tracking={0.24} />
       <Ruler top={600} bottom={1500} depth={0} max={KOLA_FACTS.towerM} step={10} opacity={easeOutCubic(prog(t, 1.2, 2.4))} />
       <TopBar sec={sec} depth={0} />
       <PlateHead i={1} reveal={prog(t, 0, 0.6)} />
-      <Mono x={96} y={2464} text="SUMBER: KOLA SUPERDEEP BOREHOLE SG-3, 1970–1992" size={16} color={P.mistDim} tracking={0.14} />
+      <Mono x={96} y={2464} text="SUMBER: KOLA SUPERDEEP SG-3 · 69°23′ LU, 30°36′ BT" size={20} color={P.mistDim} tracking={0.12} />
     </g>
   );
 };
@@ -1128,11 +1505,45 @@ const Plate1: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t }) =
 const Plate2: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur }) => {
   const down = easeInOutCubic(prog(t, 0.3, Math.min(dur - 1.5, 16)));
   const depth = down * KOLA_FACTS.depthM;
+  const marks: readonly [number, string][] = [
+    [1000, '1 KM · SEDIMEN'],
+    [6000, '6 KM · GRANIT'],
+  ];
   return (
     <g>
       <Ruler top={600} bottom={1740} depth={depth} />
       <CrustColumn x={560} top={600} bottom={1740} depth={depth} labels={false} reveal={prog(t, 0, 0.8)} />
-      <ScaleBars x={860} y={920} w={430} reveal={prog(t, dur * 0.34, dur * 0.8)} highlight={3} />
+      {/* batas lapisan: label di dalam potongan, dengan alas gelap */}
+      <g opacity={easeOutCubic(prog(t, 1.0, 2.2))}>
+        {marks.map(([d, label]) => {
+          const y0 = depthY(d, 600, 1740);
+          return (
+            <g key={d}>
+              <line x1={470} y1={y0} x2={556} y2={y0} stroke={P.chalk} strokeWidth={1.4} opacity={0.7} />
+              <rect x={266} y={y0 - 26} width={204} height={24} fill="rgba(6,10,14,0.82)" />
+              <Mono x={462} y={y0 - 7} text={label} size={18} color={P.chalkDim} anchor="end" tracking={0.1} />
+            </g>
+          );
+        })}
+      </g>
+      {/* lubang belum selesai: panah ke Moho */}
+      <g opacity={easeOutCubic(prog(t, 3.0, 4.2))}>
+        <line x1={560} y1={1748} x2={560} y2={1838} stroke={P.orange} strokeWidth={2} strokeDasharray="8 8" />
+        <path d="M 548 1826 L 560 1848 L 572 1826 Z" fill={P.orange} />
+        <Mono x={586} y={1800} text={`MOHO ± ${KOLA_FACTS.crustKm[0]}–${KOLA_FACTS.crustKm[1]} KM`} size={21} color={P.orange} tracking={0.12} />
+      </g>
+      <ScaleBars x={880} y={900} w={430} reveal={prog(t, dur * 0.34, dur * 0.8)} highlight={3} />
+      <Legend
+        x={1040}
+        y={1520}
+        w={316}
+        reveal={prog(t, 4.0, 5.0)}
+        items={[
+          { label: 'BATUAN', kind: 'hatch' },
+          { label: 'SELUBUNG BAJA', kind: 'solid' },
+          { label: 'LUBANG BOR', kind: 'dot' },
+        ]}
+      />
       <BigNumber
         value={nf(Math.round(depth / 10) * 10, 0)}
         unit="METER"
@@ -1142,7 +1553,7 @@ const Plate2: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
       />
       <TopBar sec={sec} depth={depth} />
       <PlateHead i={2} reveal={prog(t, 0, 0.6)} />
-      <Mono x={96} y={2464} text="SKALA: 1 MM LAYAR = 10 METER BATUAN" size={16} color={P.mistDim} tracking={0.14} />
+      <Mono x={96} y={2464} text="SKALA VERTIKAL: 1 MM LAYAR = 10 METER BATUAN" size={20} color={P.mistDim} tracking={0.12} />
     </g>
   );
 };
@@ -1152,42 +1563,89 @@ const Plate2: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
 // ---------------------------------------------------------------------------
 
 const Plate3: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t }) => {
+  const ratio = Math.round((KOLA_FACTS.depthM * 100) / KOLA_FACTS.widthCm);
   return (
     <g>
       <SlotScale x={600} groundY={1400} w={Math.max(3, 114 * easeOutCubic(prog(t, 0.4, 1.6)))} drop={250} reveal={prog(t, 0.2, 1.2)} />
       <HumanScale x={900} y={1400} h={840} reveal={prog(t, 1.2, 2.4)} />
+      <Callout
+        n={1}
+        ax={600}
+        ay={1490}
+        bx={430}
+        by={1450}
+        side="l"
+        label="Ø 23 CM"
+        sub="mata bor 8,5 inci"
+        reveal={prog(t, 1.6, 2.4)}
+      />
+      <Callout
+        n={2}
+        ax={952}
+        ay={1130}
+        bx={1004}
+        by={1090}
+        label="TINGGI 1,8 M"
+        sub="skala manusia"
+        reveal={prog(t, 2.2, 3.0)}
+      />
       <BigNumber value="23" unit="SENTIMETER" note="DIAMETER LUBANG — SELEBAR PIRING MAKAN" reveal={prog(t, 1.0, 2.0)} size={230} />
-      <g opacity={easeOutCubic(prog(t, 2.0, 3.2))}>
-        <Mono x={96} y={1700} text={`JIKA LEBAR ${nf(1, 0)} METER, PANJANGNYA ${nf(53, 0)} KILOMETER`} size={20} color={P.mist} tracking={0.1} />
-        <Mono x={96} y={1736} text="KARENA ITU TIDAK ADA YANG BISA TURUN." size={20} color={P.orange} tracking={0.1} />
+      <g opacity={easeOutCubic(prog(t, 2.4, 3.6))}>
+        <Mono x={96} y={1690} text="SELEBAR SATU METER: BATUAN YANG DIANGKAT JADI 53 KM" size={21} color={P.mist} tracking={0.06} />
+        <Mono x={96} y={1728} text={`RASIO LEBAR : KEDALAMAN = 1 : ${nf(ratio, 0)}`} size={21} color={P.chalk} tracking={0.06} />
+        <Mono x={96} y={1766} text="YANG DITENTUKAN BUKAN LEBAR, TAPI KEDALAMAN." size={21} color={P.orange} tracking={0.06} />
       </g>
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={3} reveal={prog(t, 0, 0.6)} />
-      <Mono x={96} y={2464} text={CAPS[3].toUpperCase()} size={16} color={P.mistDim} tracking={0.14} />
+      <Mono x={96} y={2464} text="UKURAN LUBANG: 23 CM · KEDALAMAN: 12.262 M" size={20} color={P.mistDim} tracking={0.12} />
     </g>
   );
 };
 
 // ---------------------------------------------------------------------------
-// plat 4 — kerak bumi
+// plat 4 — anatomi bor
 // ---------------------------------------------------------------------------
+
+const ANATOMY: readonly { n: number; term: string; sub: string }[] = [
+  { n: 1, term: 'MENARA', sub: '60 m · rangka baja' },
+  { n: 2, term: 'PIPA BOR', sub: 'baja berongga, 9 m' },
+  { n: 3, term: 'LUMPUR BOR', sub: 'putar + angkat serpihan' },
+  { n: 4, term: 'MATA BOR', sub: 'Ø 23 cm, tungsten' },
+];
 
 const Plate4: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur }) => {
   const reveal = prog(t, 0, 2);
   return (
     <g>
-      <CrustColumn x={700} top={600} bottom={1580} depth={KOLA_FACTS.depthM} labels reveal={reveal} />
+      <CrustColumn x={720} top={600} bottom={1580} depth={KOLA_FACTS.depthM} labels reveal={reveal} />
+      {/* panel detail: istilah alat */}
+      <g opacity={easeOutCubic(prog(t, 0.6, 2.2))}>
+        <rect x={96} y={620} width={296} height={556} fill="rgba(8,12,16,0.78)" stroke={P.steelLit} strokeWidth={1.2} />
+        <line x1={96} y1={672} x2={392} y2={672} stroke={P.steelLit} strokeWidth={1} />
+        <Mono x={112} y={654} text="DETAIL A · ALAT" size={18} color={P.mist} tracking={0.2} />
+        {ANATOMY.map((a, k) => {
+          const cy = 726 + k * 112;
+          return (
+            <g key={a.n}>
+              <circle cx={132} cy={cy} r={15} fill="none" stroke={P.orange} strokeWidth={2} />
+              <Mono x={132} y={cy + 6} text={String(a.n)} size={16} color={P.orange} anchor="middle" tracking={0.02} />
+              <Mono x={160} y={cy - 2} text={a.term} size={20} color={P.chalk} tracking={0.12} />
+              <Mono x={160} y={cy + 26} text={a.sub} size={16} color={P.mistDim} tracking={0.02} />
+            </g>
+          );
+        })}
+      </g>
       <g opacity={easeOutCubic(prog(t, 0.8, 2.0))}>
-        <line x1={700} y1={1580} x2={700} y2={1700} stroke={P.mistDim} strokeWidth={1.4} strokeDasharray="6 8" />
-        <line x1={620} y1={1700} x2={780} y2={1700} stroke={P.mist} strokeWidth={2} />
-        <Mono x={700} y={1744} text="KERAK 35–40 KM" size={20} color={P.chalk} anchor="middle" tracking={0.16} />
-        <Mono x={700} y={1776} text="BELUM TERTEMBUS" size={17} color={P.mistDim} anchor="middle" tracking={0.16} />
+        <line x1={720} y1={1580} x2={720} y2={1700} stroke={P.mistDim} strokeWidth={1.4} strokeDasharray="6 8" />
+        <line x1={640} y1={1700} x2={800} y2={1700} stroke={P.mist} strokeWidth={2} />
+        <Mono x={720} y={1744} text={`KERAK ${KOLA_FACTS.crustKm[0]}–${KOLA_FACTS.crustKm[1]} KM`} size={21} color={P.chalk} anchor="middle" tracking={0.16} />
+        <Mono x={720} y={1778} text="BELUM TERTEMBUS" size={18} color={P.mistDim} anchor="middle" tracking={0.16} />
       </g>
       <BigNumber value="35–40" unit="KILOMETER" note="TEBAL KERAK BENUA DI TITIK INI" reveal={prog(t, 1.2, 2.2)} size={165} />
-      <CrustStrip x={96} y={1560} w={560} reveal={prog(t, 2.2, 3.2)} />
+      <CrustStrip x={96} y={1560} w={520} reveal={prog(t, 2.2, 3.2)} />
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={4} reveal={prog(t, 0, 0.6)} />
-      <Mono x={96} y={2464} text="RASIO: 12.262 / 35.000 = 0,35" size={16} color={P.mistDim} tracking={0.14} />
+      <Mono x={96} y={2464} text="RASIO KEDALAMAN : KERAK = 12.262 : 35.000 = 0,35" size={20} color={P.mistDim} tracking={0.12} />
     </g>
   );
 };
@@ -1196,41 +1654,45 @@ const Plate4: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
 // plat 5 — air, fosil, 180 °C
 // ---------------------------------------------------------------------------
 
-const Plate5: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur }) => {
+const Plate5: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t }) => {
   return (
     <g>
       <line x1={96} y1={780} x2={1352} y2={780} stroke={P.steelLit} strokeWidth={1} opacity={0.5} />
-      <Mono x={96} y={752} text="DI KEDALAMAN 12 KM" size={18} color={P.mistDim} tracking={0.24} />
+      <Mono x={96} y={752} text="DI KEDALAMAN 12 KM" size={19} color={P.mistDim} tracking={0.24} />
       <FindingsRow y={1020} reveal={prog(t, 0.2, 3.2)} />
       <BigNumber value="180" unit="DERAJAT CELSIUS" note="HAMPIR DUA KALI PERKIRAAN" reveal={prog(t, 2.4, 3.6)} size={220} />
       <g opacity={easeOutCubic(prog(t, 3.4, 4.6))}>
         <line x1={96} y1={1560} x2={1352} y2={1560} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
         <Mono x={96} y={1604} text="AIR YANG SEHARUSNYA MENGUAP, TETAP CAIR." size={22} color={P.chalk} tracking={0.06} />
-        <Mono x={96} y={1640} text="TEKANAN MENAHANNYA DI BAWAH TANAH." size={22} color={P.mist} tracking={0.06} />
+        <Mono x={96} y={1642} text="TEKANAN MENAHANNYA DI BAWAH TANAH." size={22} color={P.mist} tracking={0.06} />
+        <Mono x={96} y={1680} text="PANAS NAIK ±15 °C PER KM, BUKAN 8 °C." size={22} color={P.amber} tracking={0.06} />
       </g>
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={5} reveal={prog(t, 0, 0.6)} />
-      <Mono x={96} y={2464} text="SUMBER: LAPORAN BOR SG-3, 1979–1984" size={16} color={P.mistDim} tracking={0.14} />
+      <Mono x={96} y={2464} text="SUMBER: LAPORAN BOR SG-3, 1979–1992" size={20} color={P.mistDim} tracking={0.12} />
     </g>
   );
 };
 
 // ---------------------------------------------------------------------------
-// plat 6 — 1989, berhenti
+// plat 6 — 1992, berhenti
 // ---------------------------------------------------------------------------
 
 const Plate6: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur }) => {
   return (
     <g>
       <HoleCollapse x={720} y={760} reveal={prog(t, 0.2, 3.2)} squeeze={easeInOutCubic(prog(t, 1.0, Math.min(dur - 1, 8)))} />
-      <BigNumber value="1989" unit="" note="BOR BERHENTI — 12.262 M" reveal={prog(t, 1.6, 2.6)} size={200} />
-      <g opacity={easeOutCubic(prog(t, 2.6, 3.8))}>
-        <Mono x={96} y={1580} text="BATUAN DI KEDALAMAN ITU BERPERILAKU SEPERTI PLASTIK." size={21} color={P.chalk} tracking={0.05} />
-        <Mono x={96} y={1616} text="DINDING LUBANG MENUTUP LEBIH CEPAT DARIPADA BOR MENGGALI." size={21} color={P.mist} tracking={0.05} />
+      <Callout n={1} ax={806} ay={900} bx={880} by={860} label="DINDING MENUTUP" sub="batuan mengalir" reveal={prog(t, 2.2, 3.0)} />
+      <Callout n={2} ax={720} ay={1180} bx={560} by={1140} side="l" label="MATA BOR" sub="tetap berputar" reveal={prog(t, 2.8, 3.6)} />
+      <BigNumber value="1992" unit="" note="BOR BERHENTI — 12.262 M" reveal={prog(t, 1.6, 2.6)} size={200} />
+      <g opacity={easeOutCubic(prog(t, 2.8, 4.0))}>
+        <Mono x={96} y={1600} text="PADA TEKANAN ITU BATUAN TIDAK PECAH." size={22} color={P.chalk} tracking={0.05} />
+        <Mono x={96} y={1638} text="IA MENGALIR, LALU MENUTUP LUBANGNYA SENDIRI." size={22} color={P.mist} tracking={0.05} />
+        <Mono x={96} y={1676} text="TAMBAH PANAS, TAMBAH BIAYA, TIDAK ADA YANG DIJUAL." size={21} color={P.orange} tracking={0.05} />
       </g>
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={6} reveal={prog(t, 0, 0.6)} />
-      <Mono x={96} y={2464} text="22 TAHUN PENGEBORAN, 12.262 METER" size={16} color={P.mistDim} tracking={0.14} />
+      <Mono x={96} y={2464} text="1970–1992 · 22 TAHUN · 12.262 METER" size={20} color={P.mistDim} tracking={0.12} />
     </g>
   );
 };
@@ -1251,38 +1713,39 @@ const Plate7: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
         <line x1={-34} y1={124} x2={34} y2={124} stroke={P.mist} strokeWidth={4} opacity={0.85} />
         <line x1={-96} y1={-96} x2={96} y2={96} stroke={P.orange} strokeWidth={7} />
       </g>
-      <Mono x={1150} y={1568} text="REKAMAN: TIDAK ADA" size={17} color={P.orange} anchor="middle" tracking={0.16} />
+      <Mono x={1150} y={1568} text="REKAMAN: TIDAK ADA" size={19} color={P.orange} anchor="middle" tracking={0.16} />
       <BigNumber value="1989" unit="" note="CERITA ITU DIMULAI, BUKAN DITEMUKAN" reveal={prog(t, 1.4, 2.4)} size={200} />
       <g opacity={easeOutCubic(prog(t, 3.2, 4.2))}>
-        <line x1={96} y1={1560} x2={1352} y2={1560} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
-        <Mono x={96} y={1604} text="TIDAK ADA REKAMAN. TIDAK ADA SUARA." size={24} color={P.orange} tracking={0.08} />
-        <Mono x={96} y={1644} text="YANG ADA: SATU ARTIKEL MAJALAH, LALU RIBUAN SALINAN." size={20} color={P.mist} tracking={0.05} />
+        <line x1={96} y1={1600} x2={1352} y2={1600} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
+        <Mono x={96} y={1644} text="TIDAK ADA REKAMAN. TIDAK ADA SUARA." size={24} color={P.orange} tracking={0.08} />
+        <Mono x={96} y={1684} text="YANG ADA: SATU ARTIKEL FIKSI 1989, LALU RIBUAN SALINAN." size={20} color={P.mist} tracking={0.04} />
       </g>
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={7} reveal={prog(t, 0, 0.6)} />
-      <Mono x={96} y={2464} text="SUMBER: MAJALAH FIKSI FINLANDIA, 1989" size={16} color={P.mistDim} tracking={0.14} />
+      <Mono x={96} y={2464} text="SUMBER: MAJALAH FIKSI FINLANDIA, 1989" size={20} color={P.mistDim} tracking={0.12} />
     </g>
   );
 };
 
 // ---------------------------------------------------------------------------
-// plat 8 — yang tersisa
+// plat 8 — yang tersisa: rencana, lubang, dan Moho
 // ---------------------------------------------------------------------------
 
 const Plate8: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur }) => {
-  const r = 520 * easeOutCubic(prog(t, 0.2, 2.0));
   return (
     <g>
-      <EarthCut cx={790} cy={1140} r={Math.max(40, r)} reveal={prog(t, 0.2, 1.6)} />
-      <BigNumber value="6.371" unit="KILOMETER" note="JARAK KE PUSAT BUMI — BELUM PERNAH DILIHAT" reveal={prog(t, 1.8, 2.8)} size={185} />
-      <g opacity={easeOutCubic(prog(t, 3.4, 4.6))}>
-        <line x1={96} y1={1620} x2={1352} y2={1620} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
-        <Mono x={96} y={1664} text="LUBANG TERDALAM MANUSIA: 0,19% DARI JALAN KE PUSAT." size={21} color={P.chalk} tracking={0.05} />
-        <Mono x={96} y={1700} text="PELAT LOGAMNYA MASIH ADA. TIDAK ADA YANG TURUN LAGI." size={21} color={P.mist} tracking={0.05} />
+      <Mono x={96} y={716} text="TIGA KEDALAMAN · SATU SUMBU" size={19} color={P.mistDim} tracking={0.22} />
+      <PlanBar x={96} y={760} w={1248} reveal={prog(t, 0.2, 1.0)} grow={prog(t, 0.6, 3.6)} />
+      <BigNumber value="2,7" unit="KILOMETER" note="KURANG DARI RENCANA 15 KM" reveal={prog(t, 2.6, 3.6)} size={200} />
+      <g opacity={easeOutCubic(prog(t, 3.6, 4.8))}>
+        <line x1={96} y1={1900} x2={1352} y2={1900} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
+        <Mono x={96} y={1944} text="MULUT LUBANG DILAS. GEDUNG RUNTUH. PELAT LOGAM TERSISA." size={21} color={P.chalk} tracking={0.04} />
+        <Mono x={96} y={1982} text={`MOHO MASIH ± ${KOLA_FACTS.mohoKm} KM DI BAWAH MATA BOR TERAKHIR.`} size={21} color={P.amber} tracking={0.04} />
+        <Mono x={96} y={2020} text="KERAK BASAH, HIDUP, DAN LEBIH PANAS DARI DUGAAN." size={21} color={P.mist} tracking={0.04} />
       </g>
       <TopBar sec={sec} depth={KOLA_FACTS.depthM} />
       <PlateHead i={8} reveal={prog(t, 0, 0.6)} />
-      <Mono x={96} y={2464} text="KOLA SG-3, MURMANSK · DITUTUP PERMANEN" size={16} color={P.mistDim} tracking={0.14} />
+      <Mono x={96} y={2464} text="SUMBER: RENCANA SG-3 15.000 M · MOHO ±35–40 KM" size={20} color={P.mistDim} tracking={0.12} />
     </g>
   );
 };

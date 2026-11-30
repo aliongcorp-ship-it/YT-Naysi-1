@@ -88,19 +88,19 @@ export const PLATES: readonly Plate[] = [
     i: 1,
     slug: 'menara',
     title: 'MEI 1970',
-    kicker: 'Semenanjung Kola, Uni Soviet',
+    kicker: 'Semenanjung Kola · 69°23′ LU',
     big: '0',
     unit: 'METER',
-    note: 'Titik nol: menara setinggi 60 m di atas tundra.',
+    note: 'Titik nol: menara 60 m di atas tundra, di atas Perisai Baltik.',
   },
   {
     i: 2,
     slug: 'kedalaman',
     title: '12.262 METER',
-    kicker: '22 tahun, satu lubang',
+    kicker: '19 tahun, satu lubang',
     big: '12.262',
     unit: 'METER',
-    note: 'Lebih dalam dari Everest, lebih dalam dari Palung Mariana.',
+    note: 'Melewati Everest 8.849 m dan Palung Mariana 10.935 m.',
   },
   {
     i: 3,
@@ -109,16 +109,16 @@ export const PLATES: readonly Plate[] = [
     kicker: 'selebar piring makan',
     big: '23',
     unit: 'CM',
-    note: 'Kalau selebar 1 meter, panjangnya 53 kilometer.',
+    note: 'Selebar 1 m, batuan yang harus diangkat jadi 53 km panjangnya.',
   },
   {
     i: 4,
     slug: 'lapisan',
-    title: 'KERAK BUMI',
-    kicker: 'yang belum tertembus',
+    title: 'ANATOMI BOR',
+    kicker: 'menara · pipa · lumpur',
     big: '35–40',
     unit: 'KM',
-    note: 'Dua belas kilometer belum sepertiga jalan menembus kerak.',
+    note: 'Kerak 35–40 km: dua belas kilometer belum sepertiga jalan.',
   },
   {
     i: 5,
@@ -127,12 +127,12 @@ export const PLATES: readonly Plate[] = [
     kicker: 'yang seharusnya tidak ada',
     big: '180',
     unit: '°C',
-    note: 'Air, fosil mikroba, dan panas dua kali perkiraan.',
+    note: 'Air, mikroba, dan panas naik lebih cepat daripada dugaan.',
   },
   {
     i: 6,
     slug: 'berhenti',
-    title: '1989',
+    title: '1992',
     kicker: 'batuan yang mengalir',
     big: '12.262',
     unit: 'M',
@@ -145,16 +145,16 @@ export const PLATES: readonly Plate[] = [
     kicker: 'cerita yang tidak pernah terjadi',
     big: '1989',
     unit: '',
-    note: 'Fiksi majalah Finlandia, lalu beredar sebagai rekaman palsu.',
+    note: 'Fiksi majalah Finlandia; rekamannya diambil dari film horor.',
   },
   {
     i: 8,
     slug: 'penutup',
     title: 'YANG TERSISA',
-    kicker: 'pelat logam dan satu angka',
-    big: '6.371',
+    kicker: 'rencana, lubang, dan jarak ke Moho',
+    big: '2,7',
     unit: 'KM',
-    note: 'Jarak ke pusat bumi — belum pernah dilihat siapa pun.',
+    note: 'Rencana 15 km; berhenti 2,7 km lebih pendek. Moho masih ±23 km.',
   },
 ];
 
@@ -175,6 +175,19 @@ export const SCALE_ROWS: readonly { name: string; m: number; tone: 'cold' | 'ora
   { name: 'EVEREST', m: KOLA_FACTS.everestM, tone: 'cold' },
   { name: 'PALUNG MARIANA', m: KOLA_FACTS.marianaM, tone: 'cold' },
   { name: 'KOLA SG-3', m: KOLA_FACTS.depthM, tone: 'orange' },
+];
+
+/** plat 8 — tiga kedalaman yang menentukan cerita, satu sumbu (km) */
+export const PLAN_ROWS: readonly {
+  name: string;
+  from: number;
+  to: number;
+  tone: 'orange' | 'dashed' | 'cold';
+  read: string;
+}[] = [
+  { name: 'TERCAPAI', from: 0, to: 12.262, tone: 'orange', read: '12.262 M' },
+  { name: 'RENCANA', from: 0, to: 15, tone: 'dashed', read: '15 KM' },
+  { name: 'MOHO', from: 0, to: 37, tone: 'cold', read: '±35–40 KM' },
 ];
 
 export const FINDINGS: readonly { label: string; value: string }[] = [

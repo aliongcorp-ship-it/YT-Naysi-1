@@ -13,7 +13,7 @@
 #   eq 7500 -1.5 dB    jinakkan "s" tanpa membuat tumpul
 #   acompressor 3:1    ratakan jarak kata supaya tidak ada kata yang tenggelam
 #   loudnorm (ukur)    dapatkan LUFS masukan, lalu koreksi dengan volume tepat
-#   alimiter 0.84      jaga true peak -1.5 dBFS tanpa menaikkan level lagi
+#   alimiter 0.72      jaga true peak < -1.5 dBFS termasuk overshoot mp3
 #
 # Catatan: loudnorm satu-pass tidak pernah tepat pada klip pendek (selalu
 # meleset 1-2 LU), jadi di sini loudness diukur dulu lalu dikoreksi angka.
@@ -24,7 +24,9 @@ FF="${FFMPEG:-ffmpeg}"
 TARGET=-14.0
 
 PRE="highpass=f=85,equalizer=f=250:t=q:w=1.0:g=-1.5,equalizer=f=3300:t=q:w=1.2:g=3,equalizer=f=7500:t=q:w=2.0:g=-1.5,acompressor=threshold=-18dB:ratio=3:attack=8:release=120:makeup=2"
-LIMIT="alimiter=limit=0.78:attack=1:release=40:level=false"
+# 0,72 (-2,9 dBFS) memberi ruang untuk overshoot encoder mp3;
+# dengan 0,78 peak sempat keluar di +0,5 dBFS pada take yang lebih keras.
+LIMIT="alimiter=limit=0.72:attack=1:release=40:level=false"
 
 measure() {
   "$FF" -hide_banner -nostats -i "$1" -af ebur128=peak=true -f null - 2>&1 |
