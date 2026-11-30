@@ -327,8 +327,8 @@ export const Derrick: React.FC<{
   return (
     <g>
       {/* tanah */}
-      <rect x={0} y={groundY} width={W} height={H - groundY} fill="#151C22" />
-      <rect x={0} y={groundY + 120} width={W} height={H - groundY} fill="#111820" />
+      <rect x={0} y={groundY} width={W} height={H - groundY} fill="#131A20" />
+      <rect x={0} y={groundY + 150} width={W} height={H - groundY} fill="#101720" />
       <line x1={0} y1={groundY} x2={W} y2={groundY} stroke={P.mist} strokeWidth={2} opacity={0.8} />
       <Hatch id="ground1" x={0} y={groundY} w={W} h={H - groundY} gap={22} color={P.mistDim} opacity={0.1} />
       {/* salju */}
@@ -350,6 +350,53 @@ export const Derrick: React.FC<{
         <line x1={x} y1={apexY} x2={x} y2={groundY + 8} stroke={P.chalkDim} strokeWidth={3} opacity={0.9} />
         <rect x={x - 14} y={groundY - 4} width={28} height={30} fill={P.steel} stroke={P.orange} strokeWidth={2} />
       </g>
+    </g>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// objek 1b — potongan tanah tepat di bawah menara
+// ---------------------------------------------------------------------------
+
+const GroundCut: React.FC<{ x: number; y: number; w?: number; depth?: number; reveal?: number }> = ({
+  x,
+  y,
+  w = 520,
+  depth = 360,
+  reveal = 1,
+}) => {
+  const p = easeOutCubic(reveal);
+  const bands = [
+    { h: depth * 0.2, tone: '#1B232A', gap: 13 },
+    { h: depth * 0.3, tone: '#151D24', gap: 24 },
+    { h: depth * 0.5, tone: '#111820', gap: 34 },
+  ];
+  let acc = 0;
+  return (
+    <g clipPath="url(#ground-cut)">
+      <defs>
+        <clipPath id="ground-cut">
+          <rect x={x} y={y} width={w} height={depth * p} />
+        </clipPath>
+      </defs>
+      {bands.map((b, k) => {
+        const yy = y + acc;
+        acc += b.h;
+        return (
+          <g key={k}>
+            <rect x={x} y={yy} width={w} height={b.h} fill={b.tone} />
+            <Hatch id={`gc${k}`} x={x} y={yy} w={w} h={b.h} gap={b.gap} color={P.mist} opacity={0.12} />
+          </g>
+        );
+      })}
+      {[depth * 0.2, depth * 0.5].map((d) => (
+        <line key={d} x1={x} y1={y + d} x2={x + w} y2={y + d} stroke={P.mistDim} strokeWidth={1.2} opacity={0.5} />
+      ))}
+      {/* lubang bor */}
+      <rect x={x + w / 2 - 13} y={y} width={26} height={depth * p} fill="#05080A" />
+      <line x1={x + w / 2 - 13} y1={y} x2={x + w / 2 - 13} y2={y + depth * p} stroke={P.chalk} strokeWidth={1.4} opacity={0.7} />
+      <line x1={x + w / 2 + 13} y1={y} x2={x + w / 2 + 13} y2={y + depth * p} stroke={P.chalk} strokeWidth={1.4} opacity={0.7} />
+      <Mono x={x + w / 2 + 26} y={y + depth * p - 12} text="Ø 23 CM" size={16} color={P.orange} tracking={0.14} />
     </g>
   );
 };
@@ -508,11 +555,12 @@ export const ScaleBars: React.FC<{ x: number; y: number; w: number; reveal?: num
 // objek 4 — potongan lubang: 23 cm vs 1 m
 // ---------------------------------------------------------------------------
 
-export const HoleSection: React.FC<{ cx: number; cy: number; r: number; reveal?: number }> = ({
+export const HoleSection: React.FC<{ cx: number; cy: number; r: number; reveal?: number; showMetre?: boolean }> = ({
   cx,
   cy,
   r,
   reveal = 1,
+  showMetre = true,
 }) => {
   const p = easeOutCubic(reveal);
   const square = r * 8.7; // sisi 1 m = 4,35 × diameter 23 cm
@@ -539,7 +587,7 @@ export const HoleSection: React.FC<{ cx: number; cy: number; r: number; reveal?:
       <line x1={cx} y1={cy - r - 26} x2={cx} y2={cy + r + 26} stroke={P.orange} strokeWidth={1.6} opacity={0.8 * p} />
 
       {/* pembanding 1 meter */}
-      <g opacity={p}>
+      <g opacity={showMetre ? p : 0}>
         <rect
           x={sx}
           y={cy - square / 2}
@@ -555,6 +603,32 @@ export const HoleSection: React.FC<{ cx: number; cy: number; r: number; reveal?:
         <line x1={sx} y1={cy + square / 2 + 6} x2={sx} y2={cy + square / 2 + 22} stroke={P.mistDim} strokeWidth={1.4} />
         <line x1={sx + square} y1={cy + square / 2 + 6} x2={sx + square} y2={cy + square / 2 + 22} stroke={P.mistDim} strokeWidth={1.4} />
       </g>
+    </g>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// objek 4b — manusia dengan skala sama: 23 cm vs 1,7 m
+// ---------------------------------------------------------------------------
+
+const HumanScale: React.FC<{ x: number; y: number; h: number; reveal?: number }> = ({ x, y, h, reveal = 1 }) => {
+  const p = easeOutCubic(reveal);
+  const u = h / 17; // 1 satuan = 10 cm
+  return (
+    <g opacity={p} transform={`translate(${x} ${y})`}>
+      <circle cx={0} cy={-h + u * 1.1} r={u * 1.1} fill="none" stroke={P.mist} strokeWidth={3} />
+      <path
+        d={`M ${-u * 2.4} ${-h + u * 2.6} L ${-u * 2.1} ${-h * 0.52} L ${-u * 0.9} ${-h * 0.5} L ${-u * 1.1} 0
+            M ${u * 2.4} ${-h + u * 2.6} L ${u * 2.1} ${-h * 0.52} L ${u * 0.9} ${-h * 0.5} L ${u * 1.1} 0`}
+        fill="none"
+        stroke={P.mist}
+        strokeWidth={3}
+        strokeLinejoin="round"
+      />
+      <line x1={-u * 2.4} y1={-h + u * 2.6} x2={u * 2.4} y2={-h + u * 2.6} stroke={P.mist} strokeWidth={3} />
+      <line x1={-u * 2.1} y1={-h * 0.52} x2={u * 2.1} y2={-h * 0.52} stroke={P.mist} strokeWidth={3} />
+      <Mono x={0} y={40} text="1,7 M" size={20} color={P.mist} anchor="middle" tracking={0.16} />
+      <Mono x={0} y={-h - 26} text="MANUSIA" size={17} color={P.mistDim} anchor="middle" tracking={0.2} />
     </g>
   );
 };
@@ -614,9 +688,8 @@ export const Squeeze: React.FC<{ cx: number; top: number; h: number; open: numbe
   const gap = 22 + open * 104; // px: menyempit seiring waktu
   const bitY = top + h * 0.78;
   const lobe = (dir: -1 | 1, t: number) => {
-    const x0 = cx + dir * half;
-    const x1 = cx + dir * (gap / 2 + 34 * Math.sin(t * Math.PI) + 6);
-    return x1;
+    const pinch = 0.5 + 0.5 * Math.cos(t * Math.PI * 4); // tiga tonjolan batu
+    return cx + dir * (gap / 2 + 46 * (1 - pinch) * (1 - open * 0.6));
   };
   const wall = (dir: -1 | 1) => {
     const x0 = cx + dir * half;
@@ -916,6 +989,7 @@ const FindingsRow: React.FC<{ y: number; reveal?: number }> = ({ y, reveal = 1 }
 const Plate1: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t }) => {
   return (
     <g>
+      <GroundCut x={460} y={1580} w={520} depth={330} reveal={prog(t, 2.4, 4.2)} />
       <Derrick x={720} groundY={1580} height={660} draw={prog(t, 0.4, 2.2)} snow={1} />
       {/* ukuran menara 60 m */}
       <g opacity={easeOutCubic(prog(t, 1.8, 2.8))}>
@@ -966,10 +1040,11 @@ const Plate2: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
 // ---------------------------------------------------------------------------
 
 const Plate3: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t }) => {
-  const r = 82 * easeOutCubic(prog(t, 0.2, 1.6));
+  const r = 84 * easeOutCubic(prog(t, 0.2, 1.6));
   return (
     <g>
-      <HoleSection cx={300} cy={1080} r={Math.max(4, r)} reveal={prog(t, 0.2, 1.4)} />
+      <HoleSection cx={330} cy={1180} r={Math.max(4, r)} reveal={prog(t, 0.2, 1.4)} showMetre={false} />
+      <HumanScale x={820} y={1560} h={840} reveal={prog(t, 1.6, 2.8)} />
       <BigNumber value="23" unit="SENTIMETER" note="DIAMETER LUBANG — SELEBAR PIRING MAKAN" reveal={prog(t, 1.0, 2.0)} size={250} y={2060} />
       <g opacity={easeOutCubic(prog(t, 2.0, 3.2))}>
         <line x1={96} y1={1720} x2={1352} y2={1720} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />
@@ -1061,13 +1136,14 @@ const Plate7: React.FC<{ sec: number; t: number; dur: number }> = ({ sec, t, dur
     <g>
       <SitePlate x={300} y={700} w={840} h={520} reveal={prog(t, 0, 1.6)} />
       {/* mikrofon dicoret: cerita rekaman palsu */}
-      <g opacity={easeOutCubic(prog(t, 2.4, 3.4))} transform="translate(1140 1200)">
+      <g opacity={easeOutCubic(prog(t, 2.4, 3.4))} transform="translate(720 1252)">
         <rect x={-44} y={-70} width={88} height={140} rx={44} fill="none" stroke={P.mist} strokeWidth={4} opacity={0.85} />
         <path d="M -70 10 A 70 70 0 0 0 70 10" fill="none" stroke={P.mist} strokeWidth={4} opacity={0.85} />
         <line x1={0} y1={80} x2={0} y2={124} stroke={P.mist} strokeWidth={4} opacity={0.85} />
         <line x1={-34} y1={124} x2={34} y2={124} stroke={P.mist} strokeWidth={4} opacity={0.85} />
         <line x1={-96} y1={-96} x2={96} y2={96} stroke={P.orange} strokeWidth={7} />
       </g>
+      <Mono x={720} y={1400} text="REKAMAN: TIDAK ADA" size={17} color={P.orange} anchor="middle" tracking={0.18} />
       <BigNumber value="1989" unit="" note="CERITA ITU DIMULAI, BUKAN DITEMUKAN" reveal={prog(t, 1.4, 2.4)} size={200} />
       <g opacity={easeOutCubic(prog(t, 3.2, 4.2))}>
         <line x1={96} y1={1660} x2={1352} y2={1660} stroke={P.steelLit} strokeWidth={1} opacity={0.6} />

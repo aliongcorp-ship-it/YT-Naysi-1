@@ -138,39 +138,38 @@ jobs:
             ffmpeg -hide_banner -nostats -i "$VIDEO_OUT" -af ebur128 -f null - 2>&1 | tail -12
           } | tee out/qa/probe.txt
 
-          # 16 jendela tetap: pembuka, tiap bab, dan penutup
-          python3 - <<'PY' > out/qa/times.txt
+          # still QA: satu pass decode, pilih frame lewat nomor frame.
+          # -ss tidak dipakai supaya hasilnya tidak bergantung pada keyframe.
+          python3 - <<'PY' > out/qa/select.txt
           import re
           src = open('scenes/kola/vo.ts').read()
-          ch = [(float(a), float(b)) for a, b in re.findall(r"start: ([0-9.]+), dur: ([0-9.]+)", src)]
-          marks = [0.9, 3.5]
-          for a, d in ch:
-              marks.append(a + min(d * 0.45, 6.0))
-          marks.append(ch[-1][0] + ch[-1][1] - 1.0)
-          for m in marks:
-              print(f"{m:.2f}")
+          ch = [(float(a), float(d)) for a, d in re.findall(r"start: ([0-9.]+), dur: ([0-9.]+)", src)]
+          marks = [1.0, 3.5] + [a + min(d * 0.5, 7.0) for a, d in ch] + [ch[-1][0] + ch[-1][1] - 1.2]
+          print('+'.join(f"eq(n\\,{int(round(m * 90))})" for m in marks))
           PY
-          i=0
-          while read -r stamp; do
-            i=$((i + 1))
-            ffmpeg -y -v error -i "$VIDEO_OUT" -ss "$stamp" -frames:v 1 -vf "scale=540:960" "out/qa/f_$(printf %02d $i).jpg"
-          done < out/qa/times.txt
+          SEL=$(cat out/qa/select.txt)
+          echo "select: $SEL"
+          ffmpeg -y -v error -i "$VIDEO_OUT" -vf "select='$SEL'" -fps_mode passthrough -s 540x960 "out/qa/f_%02d.jpg"
+          test -s out/qa/f_10.jpg
           ffmpeg -y -v error -start_number 1 -i "out/qa/f_%02d.jpg" -frames:v 1 -vf "tile=5x2:padding=8:color=0x0B0F13" "out/qa/qa_sheet_1.jpg"
-          ffmpeg -y -v error -start_number 11 -i "out/qa/f_%02d.jpg" -frames:v 1 -vf "tile=5x2:padding=8:color=0x0B0F13" "out/qa/qa_sheet_2.jpg"
 
-          # still resolusi penuh di tengah tiap bab, untuk memeriksa angka & caption
-          python3 - <<'PY' > out/qa/stills.txt
+          # still resolusi penuh di tengah tiap bab untuk memeriksa angka & caption
+          python3 - <<'PY' > out/qa/select_hi.txt
           import re
           src = open('scenes/kola/vo.ts').read()
+          ch = [(float(a), float(d)) for a, d in re.findall(r"start: ([0-9.]+), dur: ([0-9.]+)", src)]
           slug = re.findall(r"slug: '([a-z0-9-]+)'", src)
-          ch = [(float(a), float(b)) for a, b in re.findall(r"start: ([0-9.]+), dur: ([0-9.]+)", src)]
-          for k, ((a, d), s) in enumerate(zip(ch, slug), 1):
-              print(f"{(a + d * 0.5):.2f} hi_ch{k}_{s}.jpg")
+          print('+'.join(f"eq(n\\,{int(round((a + d * 0.5) * 90))})" for a, d in ch))
+          print(' '.join(slug[:len(ch)]), file=open('/tmp/slug.txt', 'w'))
           PY
-          while read -r stamp name; do
-            ffmpeg -y -v error -i "$VIDEO_OUT" -ss "$stamp" -frames:v 1 "out/qa/$name"
-          done < out/qa/stills.txt
-          rm -f out/qa/f_*.jpg
+          SELHI=$(head -1 out/qa/select_hi.txt)
+          ffmpeg -y -v error -i "$VIDEO_OUT" -vf "select='$SELHI'" -fps_mode passthrough "out/qa/hi_%02d.jpg"
+          i=0
+          for s in $(cat /tmp/slug.txt); do
+            i=$((i + 1))
+            mv "out/qa/hi_$(printf %02d $i).jpg" "out/qa/hi_ch${i}_${s}.jpg"
+          done
+          rm -f out/qa/f_*.jpg out/qa/select_hi.txt
           ls -lh out/ out/qa/
       - uses: actions/upload-artifact@v4
         with:
