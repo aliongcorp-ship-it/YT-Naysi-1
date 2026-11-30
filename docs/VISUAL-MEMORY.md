@@ -116,7 +116,11 @@ Aturan registri:
    garis menggantung.
 3. Cek sinkron: tiga angka penting per video harus muncul pada kata yang
    diucapkan (selisih < 0,4 s).
-4. Audio mp3, campuran dinormalkan ke −14 LUFS / −1.5 dBTP saat mux.
+4. Audio: VO harus **keras dan jelas** — take TTS dimastering lewat
+   `tools/voice_chain.sh` (highpass 85 Hz, −1.5 dB @250, +3 dB @3.3 k,
+   −1.5 dB @7.5 k, kompresor 3:1, koreksi −14 LUFS terukur, limiter −1.5 dBTP),
+   lalu mux menormalkan campuran akhir ke −14 LUFS. Tidak ada musik di bawah
+   VO pada kalimat kunci.
 5. Video: 1440×2560, 90 fps, H.264, faststart.
 
 ## 8. Operasional
