@@ -4,6 +4,14 @@ on:
   push:
     branches:
       - '**'
+    # dokumen, alat, dan ingatan visual tidak perlu memicu render 30 menit
+    paths:
+      - 'scenes/**'
+      - 'public/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'remotion.config.ts'
+      - 'tsconfig.json'
   workflow_dispatch:
 
 permissions:
