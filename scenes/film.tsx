@@ -25,6 +25,8 @@ import {
   easeInOutCubic,
   easeOutCubic,
 } from './matahari-script';
+import { VIDEO_SPEC as KOLA_SPEC } from './script';
+import { KolaFilm } from './kola';
 import { Scene01, Scene02, Scene03, Scene04, Scene05, Scene06, Scene07, Scene08, Scene09, Scene10, Scene11, Scene12 } from './matahari';
 
 // ============================================================================
@@ -341,15 +343,35 @@ export const NaysiSunShort: React.FC = () => {
   );
 };
 
+// film #2 — lubang Kola. Font dimuat lewat jalur yang sama, tapi palet dan
+// semua objeknya milik scenes/kola.tsx; tidak ada satu pun scene #1 dipakai.
+export const KolaBorehole: React.FC = () => {
+  const fontsReady = useLocalFonts();
+  if (!fontsReady) {
+    return <AbsoluteFill style={{ backgroundColor: '#0B0F13' }} />;
+  }
+  return <KolaFilm />;
+};
+
 export const RemotionRoot: React.FC = () => (
-  <Composition
-    id={VIDEO_SPEC.id}
-    component={NaysiSunShort}
-    durationInFrames={VIDEO_SPEC.durationInFrames}
-    fps={VIDEO_SPEC.fps}
-    width={WIDTH}
-    height={HEIGHT}
-  />
+  <>
+    <Composition
+      id={VIDEO_SPEC.id}
+      component={NaysiSunShort}
+      durationInFrames={VIDEO_SPEC.durationInFrames}
+      fps={VIDEO_SPEC.fps}
+      width={WIDTH}
+      height={HEIGHT}
+    />
+    <Composition
+      id="Kola"
+      component={KolaBorehole}
+      durationInFrames={KOLA_SPEC.durationInFrames}
+      fps={KOLA_SPEC.fps}
+      width={KOLA_SPEC.width}
+      height={KOLA_SPEC.height}
+    />
+  </>
 );
 
 registerRoot(RemotionRoot);

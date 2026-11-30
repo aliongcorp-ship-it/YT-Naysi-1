@@ -1,0 +1,239 @@
+name: Render Kola 1440x2560 90fps
+
+# Film #2 — "Lubang 12 Kilometer ke Bawah Tanah".
+# Alur sama dengan film #1: typecheck → 6 shard tanpa audio → gabung + mux
+# audio master → still QA + paket YouTube + manifest deliverables.
+
+on:
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'scenes/kola.tsx'
+      - 'scenes/kola/**'
+      - 'scenes/script.tsx'
+      - 'scenes/core.ts'
+      - 'public/audio/kola/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'remotion.config.ts'
+      - 'tsconfig.json'
+      - '.github/workflows/render-kola.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  statuses: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+  TITLE: 'Lubang 12 Kilometer ke Bawah Tanah, Tempat yang Tidak Bisa Dikunjungi'
+  COMP: 'Kola'
+
+concurrency:
+  group: render-kola-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run structure
+
+  render-shard:
+    needs: typecheck
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - shard: 0
+          - shard: 1
+          - shard: 2
+          - shard: 3
+          - shard: 4
+          - shard: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - name: Render shard ${{ matrix.shard }}
+        run: |
+          mkdir -p out
+          TOTAL=$(grep -o 'KOLA_FRAMES = [0-9]*' scenes/kola/vo.ts | head -1 | grep -o '[0-9]*')
+          START=$(( TOTAL * ${{ matrix.shard }} / 6 ))
+          END=$(( TOTAL * (${{ matrix.shard }} + 1) / 6 - 1 ))
+          echo "shard ${{ matrix.shard }}: frames $START-$END of $TOTAL"
+          npx remotion render scenes/film.tsx "$COMP" "out/shard_${{ matrix.shard }}.mp4" \
+            --frames="$START-$END" \
+            --muted \
+            --codec=h264 \
+            --crf=21 \
+            --pixel-format=yuv420p \
+            --jpeg-quality=94 \
+            --concurrency=4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kola-shard-${{ matrix.shard }}
+          path: out/shard_${{ matrix.shard }}.mp4
+          compression-level: 0
+          retention-days: 5
+
+  assemble:
+    needs: render-shard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure FFmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: kola-shard-*
+          path: shards
+      - name: Concatenate shards and mux narration
+        run: |
+          set -euo pipefail
+          mkdir -p out/qa
+          rm -f concat.txt
+          for i in 0 1 2 3 4 5; do
+            f=$(find "shards/kola-shard-${i}" -name "shard_${i}.mp4" | head -n 1)
+            test -n "$f" && test -s "$f"
+            echo "file '$f'" >> concat.txt
+          done
+
+          VIDEO_OUT="$TITLE - Naysi - 1440x2560 90fps.mp4"
+          ffmpeg -y -v error -f concat -safe 0 -i concat.txt -i public/audio/kola/master.mp3 \
+            -map 0:v:0 -map 1:a:0 \
+            -c:v copy \
+            -af "loudnorm=I=-14:TP=-1.5:LRA=11" \
+            -c:a aac -b:a 320k -ar 48000 \
+            -movflags +faststart \
+            "$VIDEO_OUT"
+
+          {
+            echo "=== VIDEO STREAM ==="
+            ffprobe -v error -select_streams v:0 \
+              -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,duration \
+              -of default=noprint_wrappers=1 "$VIDEO_OUT"
+            echo "=== AUDIO STREAM ==="
+            ffprobe -v error -select_streams a:0 \
+              -show_entries stream=codec_name,sample_rate,channels,bit_rate \
+              -of default=noprint_wrappers=1 "$VIDEO_OUT"
+            echo "=== LOUDNESS ==="
+            ffmpeg -hide_banner -nostats -i "$VIDEO_OUT" -af ebur128 -f null - 2>&1 | tail -12
+          } | tee out/qa/probe.txt
+
+          # 16 jendela tetap: pembuka, tiap bab, dan penutup
+          python3 - <<'PY' > out/qa/times.txt
+          import re
+          src = open('scenes/kola/vo.ts').read()
+          ch = [(float(a), float(b)) for a, b in re.findall(r"start: ([0-9.]+), dur: ([0-9.]+)", src)]
+          marks = [0.9, 3.5]
+          for a, d in ch:
+              marks.append(a + min(d * 0.45, 6.0))
+          marks.append(ch[-1][0] + ch[-1][1] - 1.0)
+          for m in marks:
+              print(f"{m:.2f}")
+          PY
+          i=0
+          while read -r stamp; do
+            i=$((i + 1))
+            ffmpeg -y -v error -ss "$stamp" -i "$VIDEO_OUT" -frames:v 1 -vf "scale=540:960" "out/qa/f_$(printf %02d $i).jpg"
+          done < out/qa/times.txt
+          ffmpeg -y -v error -start_number 1 -i "out/qa/f_%02d.jpg" -frames:v 1 -vf "tile=5x2:padding=8:color=0x0B0F13" "out/qa/qa_sheet_1.jpg"
+          ffmpeg -y -v error -start_number 11 -i "out/qa/f_%02d.jpg" -frames:v 1 -vf "tile=5x2:padding=8:color=0x0B0F13" "out/qa/qa_sheet_2.jpg"
+
+          # still resolusi penuh di tengah tiap bab, untuk memeriksa angka & caption
+          python3 - <<'PY' > out/qa/stills.txt
+          import re
+          src = open('scenes/kola/vo.ts').read()
+          slug = re.findall(r"slug: '([a-z0-9-]+)'", src)
+          ch = [(float(a), float(b)) for a, b in re.findall(r"start: ([0-9.]+), dur: ([0-9.]+)", src)]
+          for k, ((a, d), s) in enumerate(zip(ch, slug), 1):
+              print(f"{(a + d * 0.5):.2f} hi_ch{k}_{s}.jpg")
+          PY
+          while read -r stamp name; do
+            ffmpeg -y -v error -ss "$stamp" -i "$VIDEO_OUT" -frames:v 1 "out/qa/$name"
+          done < out/qa/stills.txt
+          rm -f out/qa/f_*.jpg
+          ls -lh out/ out/qa/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kola-master-deliverables
+          path: |
+            *.mp4
+            out/qa/*.jpg
+            out/qa/*.txt
+          compression-level: 0
+          retention-days: 30
+      - name: Register deliverables manifest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          python3 - << 'PYEOF'
+          import os, json, base64, glob, urllib.request
+
+          token = os.environ["GH_TOKEN"]
+          repo = os.environ["REPO"]
+          sha = os.environ["SHA"]
+          title = os.environ["TITLE"]
+
+          def api_post(path, payload):
+              req = urllib.request.Request(
+                  f"https://api.github.com/repos/{repo}/{path}",
+                  data=json.dumps(payload).encode("utf-8"),
+                  headers={
+                      "Authorization": f"Bearer {token}",
+                      "Accept": "application/vnd.github+json",
+                      "Content-Type": "application/json",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                  },
+                  method="POST",
+              )
+              with urllib.request.urlopen(req, timeout=180) as resp:
+                  return json.loads(resp.read().decode("utf-8"))
+
+          def upload(path_on_repo, raw):
+              res = api_post("git/blobs", {"content": base64.b64encode(raw).decode("ascii"), "encoding": "base64"})
+              return {"path": path_on_repo, "mode": "100644", "type": "blob", "sha": res["sha"]}
+
+          items = []
+          video = f"{title} - Naysi - 1440x2560 90fps.mp4"
+          chunk = 18 * 1024 * 1024
+          idx = 0
+          with open(video, "rb") as vf:
+              while True:
+                  buf = vf.read(chunk)
+                  if not buf:
+                      break
+                  items.append(upload(f"kola_video_part_{idx:02d}.bin", buf))
+                  idx += 1
+          for f in sorted(glob.glob("out/qa/*.jpg")) + sorted(glob.glob("out/qa/*.txt")):
+              with open(f, "rb") as fh:
+                  items.append(upload("kola_" + os.path.basename(f), fh.read()))
+
+          tree = api_post("git/trees", {"tree": items})
+          api_post(f"statuses/{sha}", {
+              "state": "success",
+              "context": "naysi/deliverables-kola",
+              "description": f"tree:{tree['sha']}",
+          })
+          print("Registered deliverables tree:", tree["sha"], "items:", len(items))
+          PYEOF

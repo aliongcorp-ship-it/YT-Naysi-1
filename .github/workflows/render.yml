@@ -5,13 +5,21 @@ on:
     branches:
       - '**'
     # dokumen, alat, dan ingatan visual tidak perlu memicu render 30 menit
+    # film #1 sudah terkirim; hanya berkas miliknya yang memicu render ini
     paths:
-      - 'scenes/**'
-      - 'public/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'remotion.config.ts'
-      - 'tsconfig.json'
+      - 'scenes/matahari.tsx'
+      - 'scenes/matahari-script.tsx'
+      - 'scenes/timing.ts'
+      - 'scenes/vo.ts'
+      - 'scenes/kit.tsx'
+      - 'scenes/layout.tsx'
+      - 'scenes/graphics.tsx'
+      - 'scenes/motion.tsx'
+      - 'scenes/texture.tsx'
+      - 'scenes/beats.tsx'
+      - 'scenes/sol.tsx'
+      - 'public/audio/master.mp3'
+      - '.github/workflows/render.yml'
   workflow_dispatch:
 
 permissions:
