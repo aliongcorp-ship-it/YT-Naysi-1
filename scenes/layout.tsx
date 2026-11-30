@@ -7,8 +7,8 @@
 // on any word of the narration.
 // ============================================================================
 import React from 'react';
-import { clamp01, easeOutCubic, hash, lerp, prog } from './script';
-import { IDENTITY } from './script';
+import { clamp01, easeOutCubic, hash, lerp, prog } from './matahari-script';
+import { IDENTITY } from './matahari-script';
 import { easeInOutCubic, easeOutQuint } from './motion';
 import { Hatch, InkEdge } from './texture';
 

@@ -39,7 +39,7 @@ import {
   hash,
   lerp,
   prog,
-} from './script';
+} from './matahari-script';
 import { Backdrop, Camera, ChapterEyebrow, DustMotes, FilmGrain, LeaderLabel, Mono, RuleLine, useChapterClock } from './kit';
 import { BigNumber, Brackets, Corona4K, EarthGlobe, MilkyWay, MoonDisc, PhotonPacket, Prominence, StarField, SunCore, TickRule } from './graphics';
 import { Counter, GhostSun, ThermoGauge, VectorArrow } from './sol';

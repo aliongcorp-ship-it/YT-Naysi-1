@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
-import { CHAPTER_ART, CHAPTERS, IDENTITY, clamp01, easeOutCubic, prog, smoothstep } from './script';
+import { CHAPTER_ART, CHAPTERS, IDENTITY, clamp01, easeOutCubic, prog, smoothstep } from './matahari-script';
 
 // ============================================================================
 // 1. MATH & RANDOM — deterministic, frame-safe

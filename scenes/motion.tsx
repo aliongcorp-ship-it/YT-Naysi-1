@@ -5,7 +5,7 @@
 // rendered in isolation and the motion never drifts from the narration.
 // ============================================================================
 import React from 'react';
-import { clamp01, easeOutCubic, lerp } from './script';
+import { clamp01, easeOutCubic, lerp } from './matahari-script';
 
 export const easeOutQuint = (p: number) => 1 - Math.pow(1 - clamp01(p), 5);
 

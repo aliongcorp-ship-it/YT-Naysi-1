@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { IDENTITY, clamp01, easeOutCubic, prog } from './script';
+import { IDENTITY, clamp01, easeOutCubic, prog } from './matahari-script';
 import { hash2, lerp } from './kit';
 
 // ============================================================================

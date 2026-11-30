@@ -3,7 +3,7 @@
 // Everything is procedural: no bitmaps, no stock, no 3D.
 // ============================================================================
 import React from 'react';
-import { clamp01, easeOutCubic, hash, lerp, prog } from './script';
+import { clamp01, easeOutCubic, hash, lerp, prog } from './matahari-script';
 import { easeInOutCubic, jitter } from './motion';
 
 // ---------------------------------------------------------------------------
