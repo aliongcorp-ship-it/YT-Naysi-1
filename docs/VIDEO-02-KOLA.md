@@ -216,7 +216,21 @@ gradien panas (hanya angka + gauge). Angka-angka di §7 dipakai apa adanya.
 
 ## 9. Pengiriman
 
-Diunggah 2026-11-30 dari rilis `kola-d888674` (commit `d888674`).
+### v2 — rilis `kola-59817a2` (revisi suara + grafik)
+
+| Item | Drive ID | Ukuran |
+| --- | --- | --- |
+| Master mp4 v2 | `16OCIMRrTw_U4G0x56wJ6eJojCF50pN2h` | 22.746.272 B |
+| Paket YouTube v2 | `1CPMQWyfBBQJAgWo8tLD5EcuiQ6xqGtR3` | 2.379 B |
+
+Berkas v2 diletakkan di folder yang sama dengan v1, dengan akhiran `- v2` pada
+nama berkas; v1 (`1F5RFLRtlHMNuiRi8sN4m8onAYp8K4LZp`) sengaja tidak dihapus
+supaya masih bisa dibandingkan.
+
+Probe v2: 1440×2560, 90 fps, 15.489 frame, 172,100 s, AAC 48 kHz mono,
+−13,9 LUFS, LRA 2,5 LU.
+
+### v1 — rilis `kola-d888674`
 
 | Item | Drive ID | Ukuran |
 | --- | --- | --- |
@@ -230,5 +244,6 @@ Diunggah 2026-11-30 dari rilis `kola-d888674` (commit `d888674`).
 Catatan: id folder pernah salah ketik (`…DiitmwuQNtaT`) dan menghasilkan 404.
 Ambil id folder dari hasil `list_files` induk, jangan pernah menyusun ulang.
 
-Status: **terkirim, belum disetujui**. Perbaikan yang masih terbuka ada di §8
-(plat 04 dan 05, ukuran label minimum 24 px).
+Status: **v2 terkirim, menunggu penilaian**. Suara dan tempo v2 sudah diukur
+cocok dengan referensi; kalau telinga pengguna menyimpulkan lain, kandidat suara
+berikutnya tinggal direkam ulang (10 take per giliran) tanpa mengubah naskah.
