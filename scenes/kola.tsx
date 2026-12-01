@@ -568,7 +568,7 @@ const Ruler: React.FC<{
     ticks.push(
       <line key={`t${d}`} x1={x} y1={y} x2={x + (major ? 26 : 13)} y2={y} stroke={P.mistDim} strokeWidth={major ? 1.6 : 1} opacity={0.75} />,
     );
-    if (major) {
+    if (major && Math.abs(d - depth) > 700) {
       ticks.push(<Mono key={`l${d}`} x={x + 34} y={y + 6} text={nf(d, 0)} size={18} color={P.mistDim} tracking={0.08} />);
     }
   }
